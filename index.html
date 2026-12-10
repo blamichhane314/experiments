@@ -1,33 +1,167 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-face="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiments</title>
 <link rel="icon" href="data:,">
-<script>if(/^#\//.test(location.hash) && location.hash.length > 2) location.replace("belief-networks/" + location.hash);</script>
+<script>
+if(/^#\//.test(location.hash) && location.hash.length > 2) location.replace("belief-networks/" + location.hash);
+</script>
 <link rel="stylesheet" href="belief-networks/assets/fonts/fonts-local.css">
 <style>
-:root{--page:#f8f6f1;--ink:#2a2110;--ink-2:#70695c;--rule:rgba(42,33,16,0.12)}
+/* Shasta, the place from the reading app: a page, an ink and a light for each face. The page opens by day
+   (the owner's choice, 10 December); the button in the top row switches it for the visit. */
+:root{
+  --page:#f5f6f6;--ink:#18222f;--light:#846a2c;
+  --ink-2:rgba(24,34,47,.62);--rule:rgba(24,34,47,.13);
+  --glass:rgba(245,246,246,.5);--glass-hover:rgba(245,246,246,.74);--rim:rgba(255,255,255,.75);
+  --ease:cubic-bezier(.65,0,.35,1);--out:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+:root[data-face=night]{
+  --page:#12171e;--ink:#eef2f6;--light:#ecd9a6;
+  --ink-2:rgba(238,242,246,.62);--rule:rgba(238,242,246,.15);
+  --glass:rgba(18,23,30,.46);--glass-hover:rgba(30,38,50,.64);--rim:rgba(238,242,246,.1);
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 'Geist',-apple-system,system-ui,sans-serif}
-.xbar{display:flex;align-items:center;height:44px;padding:0 16px;border-bottom:1px solid var(--rule);font:400 13px 'Geist Mono',ui-monospace,monospace}
-main{max-width:1180px;margin:0 auto;padding:56px 16px 64px}
-h1{font:300 56px/1.05 'Newsreader',Georgia,serif;margin:0 0 28px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:640px}
-li a{display:block;padding:14px 18px;background:#fcfbf9;border:1px solid var(--rule);border-radius:5px;color:var(--ink);text-decoration:none;font:400 20px/1.28 'Newsreader',Georgia,serif}
-li a:hover{border-color:var(--ink-2)}
-@media (max-width:640px){h1{font-size:40px}}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 'Geist',-apple-system,system-ui,sans-serif;
+  transition:background-color .6s var(--ease),color .6s var(--ease);overflow-x:hidden}
+
+/* The scene: the photograph by day and by night, cross-faded; one slow drift from the foot. */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.layer{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease)}
+:root[data-face=day] .layer.day,:root[data-face=night] .layer.night{opacity:1}
+.drift{position:absolute;inset:0;transform-origin:50% 100%;animation:drift 24s ease-in-out infinite alternate}
+.plate{position:absolute;inset:0;background-repeat:no-repeat;background-size:cover;background-position:center bottom}
+.day .plate{background-image:url("assets/shasta/arrive-day.jpg")}
+.night .plate{background-image:url("assets/shasta/arrive-night.jpg");background-position:center top}
+.stars{position:absolute;inset:0;width:100%;height:100%}
+.stars.a{animation:twinkle 7s ease-in-out infinite alternate}
+.stars.b{animation:twinkle 9.5s ease-in-out -4.75s infinite alternate}
+.mist{position:absolute;left:-25%;right:-25%;bottom:4%;height:46%;
+  background:radial-gradient(ellipse 34% 46% at 28% 62%,rgba(255,255,255,.5),transparent 70%),
+             radial-gradient(ellipse 30% 40% at 72% 72%,rgba(255,255,255,.42),transparent 70%);
+  animation:mist 70s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.035)}}
+@keyframes twinkle{from{opacity:1}to{opacity:.72}}
+@keyframes mist{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+
+.xbar{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 24px;
+  font:400 13px 'Geist Mono',ui-monospace,monospace}
+.face{font:inherit;color:var(--ink-2);background:none;border:0;padding:6px 0;cursor:pointer}
+.face:hover{color:var(--ink)}
+.face:focus-visible{outline:2px solid var(--light);outline-offset:3px;border-radius:2px}
+
+main{min-height:calc(100vh - 44px);min-height:calc(100svh - 44px);display:flex;flex-direction:column;
+  justify-content:space-between;gap:48px;max-width:1320px;margin:0 auto;padding:15vh 32px 9vh}
+h1{font:300 clamp(52px,7.4vw,108px)/1 'Newsreader',Georgia,serif;letter-spacing:-.012em;margin:0}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,380px));gap:20px}
+.cards a{display:flex;flex-direction:column;gap:20px;min-height:156px;padding:18px 22px 20px;border-radius:8px;
+  background:var(--glass);border:1px solid var(--rule);color:var(--ink);text-decoration:none;
+  box-shadow:inset 0 1px 0 var(--rim),0 14px 34px -22px rgba(18,23,30,.45);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
+  transition:transform .32s var(--out),background-color .32s var(--out),border-color .32s var(--out)}
+.cards a:hover{transform:translateY(-3px);background:var(--glass-hover);border-color:var(--ink-2)}
+.cards a:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+.n{font:400 12px 'Geist Mono',ui-monospace,monospace;color:var(--ink-2)}
+.t{flex:1;font:400 28px/1.15 'Newsreader',Georgia,serif}
+.go{align-self:flex-end;color:var(--ink-2);transition:transform .32s var(--out),color .32s var(--out)}
+.cards a:hover .go{transform:translateX(4px);color:var(--ink)}
+
+/* Arrival: the heading, then the two experiments, each rising out of a blur. */
+.rise{animation:rise .64s var(--out) backwards;animation-delay:calc(var(--d,0) * 130ms + 150ms)}
+@keyframes rise{from{opacity:0;filter:blur(10px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+
+@media (max-width:720px){
+  .xbar{padding:0 20px}
+  main{padding:12vh 20px 7vh}
+  .cards{grid-template-columns:1fr}
+  .cards a{min-height:0;gap:12px}
+  .t{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .drift,.stars.a,.stars.b,.mist,.rise{animation:none}
+  .layer,body,.cards a,.go{transition:none}
+}
 </style>
 </head>
 <body>
-<div class="xbar">Experiments</div>
+<div class="scene" aria-hidden="true">
+  <div class="layer day"><div class="drift"><div class="plate"></div><div class="mist"></div></div></div>
+  <div class="layer night"><div class="drift"><div class="plate"></div><canvas class="stars a"></canvas><canvas class="stars b"></canvas></div></div>
+</div>
+<header class="xbar">
+  <span class="wordmark">Experiments</span>
+  <button class="face" type="button" id="face">Night</button>
+</header>
 <main>
-  <h1>Experiments</h1>
-  <ul>
-    <li><a href="belief-networks/">Belief networks</a></li>
-    <li><a href="graph-comparison-methods/">Graph comparison methods</a></li>
+  <h1 class="rise">Experiments</h1>
+  <ul class="cards">
+    <li class="rise" style="--d:1"><a href="belief-networks/"><span class="n">01</span><span class="t">Belief networks</span><span class="go" aria-hidden="true">&rarr;</span></a></li>
+    <li class="rise" style="--d:2"><a href="graph-comparison-methods/"><span class="n">02</span><span class="t">Graph comparison methods</span><span class="go" aria-hidden="true">&rarr;</span></a></li>
   </ul>
 </main>
+<script>
+(function(){
+  var root = document.documentElement, chosen = "day";
+  var btn = document.getElementById("face");
+  function show(){
+    var f = chosen;
+    root.dataset.face = f;
+    btn.textContent = f === "night" ? "Day" : "Night";
+    btn.setAttribute("aria-label", f === "night" ? "Show the scene by day" : "Show the scene by night");
+  }
+  btn.addEventListener("click", function(){ chosen = root.dataset.face === "night" ? "day" : "night"; show(); });
+  show();
+
+  // The night sky. Stars are placed once, in the photograph's own coordinates (2880 x 1800), above the
+  // ridgeline, and drawn where the plate falls in the window: cover, held by its top.
+  var PW = 2880, PH = 1800, SKY = 1060;
+  function rng(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6d2b79f5) >>> 0; var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var r = rng(1729), stars = [];
+  function gauss(){ var u = r() || 1e-9; return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+  for (var i = 0; i < 900; i++){
+    var y = SKY * Math.pow(r(), 1.25);
+    stars.push({ x: r() * PW, y: y, r: .35 + r() * .55, a: (.22 + r() * .45) * (1 - .75 * Math.pow(y / SKY, 2)), c: "#eef2f6", glow: 0, k: i % 2 });
+  }
+  var groups = [];
+  for (var j = 0; j < 9; j++) groups.push({ x: 220 + r() * 2440, y: 90 + r() * 720, s: 60 + r() * 150 });
+  var TINT = ["#eef2f6", "#eef2f6", "#ecd9a6", "#ecd9a6", "#f2c9a2", "#b9d2ec"];
+  for (var n = 0; n < 170;){
+    var g = groups[n % groups.length], sx = g.x + gauss() * g.s * 1.6, sy = g.y + gauss() * g.s;
+    if (sx < 0 || sx > PW || sy < 0 || sy > SKY - 40) continue;
+    stars.push({ x: sx, y: sy, r: .9 + r() * 1.1, a: .5 + r() * .45, c: TINT[Math.floor(r() * TINT.length)], glow: 1, k: n % 2 });
+    n++;
+  }
+  function rgba(hex, a){ var v = parseInt(hex.slice(1), 16); return "rgba(" + (v >> 16) + "," + (v >> 8 & 255) + "," + (v & 255) + "," + a + ")"; }
+  var canvases = document.querySelectorAll(".stars");
+  function draw(){
+    var W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1);
+    var s = Math.max(W / PW, H / PH), ox = (W - PW * s) / 2, size = Math.min(1.4, Math.max(.7, s * 1.6));
+    for (var k = 0; k < canvases.length; k++){
+      var cv = canvases[k], c = cv.getContext("2d");
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+      c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+      for (var q = 0; q < stars.length; q++){
+        var st = stars[q]; if (st.k !== k) continue;
+        var X = ox + st.x * s, Y = st.y * s, rad = Math.max(.5, st.r * size);
+        if (X < -8 || X > W + 8 || Y > H) continue;
+        if (st.glow){
+          var gr = c.createRadialGradient(X, Y, 0, X, Y, rad * 4);
+          gr.addColorStop(0, rgba(st.c, st.a * .45)); gr.addColorStop(1, rgba(st.c, 0));
+          c.fillStyle = gr; c.beginPath(); c.arc(X, Y, rad * 4, 0, 7); c.fill();
+        }
+        c.fillStyle = rgba(st.c, st.a); c.beginPath(); c.arc(X, Y, rad, 0, 7); c.fill();
+      }
+    }
+  }
+  var pending = 0;
+  addEventListener("resize", function(){ if (!pending) pending = requestAnimationFrame(function(){ pending = 0; draw(); }); });
+  draw();
+})();
+</script>
 </body>
 </html>
