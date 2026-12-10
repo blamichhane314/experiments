@@ -5,20 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiments</title>
 <link rel="icon" href="data:,">
-<meta http-equiv="refresh" content="0; url=belief-networks/">
+<script>if(/^#\//.test(location.hash) && location.hash.length > 2) location.replace("belief-networks/" + location.hash);</script>
+<link rel="stylesheet" href="belief-networks/assets/fonts/fonts-local.css">
 <style>
-:root{--paper:#f8f6f1;--ink:#1d1b17}
-@media (prefers-color-scheme: dark){:root{--paper:#16150f;--ink:#ece8de}}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:48px 16px}
-a{color:inherit}
+:root{--page:#f8f6f1;--ink:#2a2110;--ink-2:#70695c;--rule:rgba(42,33,16,0.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 'Geist',-apple-system,system-ui,sans-serif}
+.xbar{display:flex;align-items:center;height:44px;padding:0 16px;border-bottom:1px solid var(--rule);font:400 13px 'Geist Mono',ui-monospace,monospace}
+main{max-width:1180px;margin:0 auto;padding:56px 16px 64px}
+h1{font:300 56px/1.05 'Newsreader',Georgia,serif;margin:0 0 28px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:640px}
+li a{display:block;padding:14px 18px;background:#fcfbf9;border:1px solid var(--rule);border-radius:5px;color:var(--ink);text-decoration:none;font:400 20px/1.28 'Newsreader',Georgia,serif}
+li a:hover{border-color:var(--ink-2)}
+@media (max-width:640px){h1{font-size:40px}}
 </style>
 </head>
 <body>
+<div class="xbar">Experiments</div>
 <main>
-  <h1 style="font-weight:400">Experiments</h1>
-  <p><a href="belief-networks/">Belief networks</a></p>
+  <h1>Experiments</h1>
+  <ul>
+    <li><a href="belief-networks/">Belief networks</a></li>
+    <li><a href="graph-comparison-methods/">Graph comparison methods</a></li>
+  </ul>
 </main>
-<script>location.replace("belief-networks/" + location.hash);</script>
 </body>
 </html>

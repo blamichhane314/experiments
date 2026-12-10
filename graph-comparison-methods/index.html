@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph comparison methods · Experiments</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts/fonts-local.css">
+<link rel="stylesheet" href="assets/fonts/fonts-lm.css">
+<style>
+
+
+:root {
+  color-scheme: light;
+
+  
+  --page: #f8f6f1;          
+  --surface: #fcfbf9;       
+  --surface-2: #eeebe6;     
+  --stage: #ffffff;         
+
+  --ink: #2a2110;           
+  --ink-2: #70695c;         
+  --ink-3: #918c80;         
+                            
+  --ink-inverse: #f8f6f1;   
+
+  --rule: rgba(42, 33, 16, 0.12);        
+  --rule-strong: rgba(42, 33, 16, 0.24); 
+  --wash: rgba(42, 33, 16, 0.05);        
+  --wash-2: rgba(42, 33, 16, 0.09);      
+
+  
+  --light: #9a7428;
+
+  
+  --glass: rgba(255, 255, 255, 0.56);
+  --glass-busy: rgba(255, 255, 255, 0.80);
+  --glass-blur: blur(22px) saturate(1.15);
+  --glass-edge: rgba(42, 33, 16, 0.12);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --veil: rgba(248, 246, 241, 0.86);     
+
+  
+  --shadow-rest: 0 1px 2px rgba(42, 33, 16, 0.05), 0 12px 30px -14px rgba(42, 33, 16, 0.22);
+  --shadow-lift: 0 2px 4px rgba(42, 33, 16, 0.06), 0 20px 44px -16px rgba(42, 33, 16, 0.30);
+  --shadow-pop: 0 6px 24px rgba(0, 0, 0, 0.16);               
+  --shadow-stage: 0 0 0 1px #d6d6d6, 0 2px 10px rgba(0, 0, 0, 0.06); 
+  --focus: #2a2110;                                            
+
+  
+  
+  --c-real: #1f77b4;        
+  --c-fake: #e67814;        
+  --c-crit: #7850aa;        
+  --c-neg: #2e8c55;         
+  --c-bad: #be2828;         
+  --c-quote: #0091aa;       
+  
+  --c-fake-ink: #a8550c;    
+  --c-neg-ink: #26774a;     
+  --c-quote-ink: #00788c;   
+  
+  --c-crit-block: #f1eef6;  
+  --c-fake-block: #fcf1e6;  
+  --c-real-block: #e9f1f8;  
+
+  
+  --f-ink: #000000;         
+  --f-soft: #616161;        
+  --f-gray: #666666;        
+  --f-rule: #c8c8c8;        
+  --f-faint: #ebebeb;       
+
+  
+  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;          
+  --font-sans: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif;  
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;    
+  --font-lm-sans: 'LM Sans', 'Latin Modern Sans', Helvetica, Arial, sans-serif;   
+  --font-lm-roman: 'LM Roman', 'Latin Modern Roman', 'Times New Roman', serif;    
+  --font-lm-math: 'LM Math', 'LM Roman', serif;
+
+  
+  --t-display: 56px;   --lh-display: 1.05;   
+  --t-title: 40px;     --lh-title: 1.08;     
+  --t-section: 26px;   --lh-section: 1.18;   
+  --t-entry: 20px;     --lh-entry: 1.28;     
+  --t-prose: 17px;     --lh-prose: 1.62;     
+  --t-lead: 16px;      --lh-lead: 1.55;      
+  --t-body: 14px;      --lh-body: 1.5;       
+  --t-small: 13px;                           
+  --t-caption: 12.5px; --lh-caption: 1.45;   
+  --t-label: 11px;     --track-label: 0.09em;
+  --t-numeral: 36px;                         
+
+  
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --gutter: 16px;                            
+  --measure: 72ch;                           
+  --page-max: 1180px;
+  --bar-h: 52px;                             
+
+  --r-control: 4px;    
+  --r-card: 5px;       
+  --r-pop: 6px;        
+  --r-pill: 999px;     
+
+  --hair: 1px;         
+  --curve: 1.5px;      
+
+  --t-fast: 140ms; --t-state: 260ms; --t-panel: 420ms; --t-soft: 700ms; --stagger: 70ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cross: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (min-width: 900px) {
+  :root { --gutter: 40px; }
+}
+
+
+
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--t-body)/var(--lh-body) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg, canvas { max-width: 100%; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color var(--t-fast) var(--ease); }
+a:hover { text-decoration-color: var(--ink); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 1.5px solid var(--focus); outline-offset: 2px; }
+::selection { background: var(--wash-2); }
+[hidden] { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+
+
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--gutter); }
+
+
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  height: var(--bar-h);
+  display: flex; align-items: center; gap: var(--s4);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  transition: background-color var(--t-state) var(--ease);
+}
+:root[data-bar="veil"] .topbar {
+  background: var(--veil);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.wordmark { font: 400 13px/1 var(--font-mono); letter-spacing: 0.02em; white-space: nowrap; color: var(--ink); text-decoration: none; }
+.topbar .spacer { flex: 1 1 auto; }
+
+
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; display: inline-flex; align-items: baseline; gap: 5px;
+  height: 30px; padding: 0 10px; line-height: 28px;
+  border: 1px solid transparent; border-radius: var(--r-control);
+  background: none; color: var(--ink-2); font-size: 13.5px; white-space: nowrap;
+  transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+.tab .n { font: 400 11px var(--font-mono); color: var(--ink-3); }
+.tab:hover { color: var(--ink); background: var(--wash); }
+.tab[aria-selected="true"], .tab.on {
+  color: var(--ink); font-weight: 500; background: var(--stage); border-color: var(--rule-strong);
+}
+
+
+
+.plate {
+  position: relative;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+}
+
+.plate-low {
+  height: clamp(180px, 30vw, 420px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%);
+  mask-image: linear-gradient(to bottom, transparent, #000 40%);
+  background-image: url("assets/pokhara/low-day.jpg");
+  background-size: cover;
+}
+
+.plate-arrive {
+  aspect-ratio: 2880 / 1440;
+  min-height: 260px;
+  max-height: 720px;
+  width: 100%;
+  background-image: url("assets/pokhara/arrive-day.jpg");
+  background-size: cover;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+}
+
+.plate.tuck { margin-top: -8vw; }
+
+
+@keyframes kit-arrive { from { opacity: 0; filter: blur(10px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
+.arrive > * { animation: kit-arrive var(--t-soft) var(--ease) both; }
+.arrive > *:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.arrive > *:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.arrive > *:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.arrive > *:nth-child(n+5) { animation-delay: calc(var(--stagger) * 4); }
+@keyframes kit-plate-in { from { opacity: 0; } to { opacity: 1; } }
+.plate-arrive { animation: kit-plate-in 1200ms var(--ease-cross) both; }
+
+
+.eyebrow {
+  font: 400 var(--t-label)/1.4 var(--font-mono);
+  letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-2);
+}
+.display { font: 300 var(--t-display)/var(--lh-display) var(--font-serif); letter-spacing: -0.012em; margin: 0; text-wrap: balance; }
+.title { font: 300 var(--t-title)/var(--lh-title) var(--font-serif); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.section-head { font: 300 var(--t-section)/var(--lh-section) var(--font-serif); margin: 0; text-wrap: balance; }
+.entry-title { font: 400 var(--t-entry)/var(--lh-entry) var(--font-serif); margin: 0; text-wrap: balance; }
+.lead { font-size: var(--t-lead); line-height: var(--lh-lead); color: var(--ink-2); max-width: 66ch; margin: 0; }
+.meta { font-size: var(--t-caption); color: var(--ink-2); }
+.meta-3 { font: 400 var(--t-label) var(--font-mono); color: var(--ink-3); }
+@media (max-width: 640px) {
+  :root { --t-display: 40px; --t-title: 31px; --t-section: 22px; --t-entry: 18px; }
+}
+
+
+.prose { font: 400 var(--t-prose)/var(--lh-prose) var(--font-serif); color: var(--ink); max-width: var(--measure); min-width: 0; overflow-wrap: break-word; }
+.prose h1 { font: 300 32px/1.12 var(--font-serif); margin: 0 0 16px; }
+.prose h2 { font: 300 25px/1.2 var(--font-serif); margin: 40px 0 10px; }
+.prose h3 { font: 500 14px/1.35 var(--font-sans); letter-spacing: 0.01em; margin: 28px 0 6px; }
+.prose h4 { font: 400 var(--t-label)/1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-2); margin: 24px 0 6px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 14px; }
+.prose li { margin: 3px 0; }
+.prose strong { font-weight: 600; }
+.prose em { font-style: italic; }
+.prose code { font: 0.78em var(--font-mono); background: var(--surface-2); padding: 1px 4px; border-radius: 3px; word-break: break-word; }
+.prose pre { font-size: 13px; overflow-x: auto; background: var(--stage); border: 1px solid var(--rule); padding: 12px 14px; border-radius: var(--r-card); }
+.prose pre code { background: none; padding: 0; }
+.prose blockquote { margin: 0 0 14px; padding-left: 14px; border-left: 1px solid var(--rule-strong); color: var(--ink-2); }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 32px 0; }
+.prose .tbl { overflow-x: auto; margin: 16px 0; }
+.prose table { font: 13px/1.45 var(--font-sans); }
+
+
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+  min-width: 0;
+}
+.card.white { background: var(--stage); }
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-card);
+  box-shadow: var(--glass-rim);
+}
+.glass.busy { background: var(--glass-busy); }
+.glass.float { box-shadow: var(--glass-rim), var(--shadow-rest); }
+
+.hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+
+
+
+.pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 42px; padding: 0 20px;
+  border: 1px solid transparent; border-radius: var(--r-pill);
+  background: var(--ink); color: var(--ink-inverse);
+  font-size: 15px; white-space: nowrap; text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.pill:hover { background: color-mix(in srgb, var(--ink) 86%, var(--page)); }
+.pill.small { height: 30px; padding: 0 14px; font-size: 13px; }
+.pill.ghost { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
+.pill.ghost:hover { border-color: var(--ink-2); color: var(--ink); }
+
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 11px;
+  border: 1px solid var(--rule-strong); border-radius: var(--r-control);
+  background: var(--stage); color: var(--ink); font-size: 13px; white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { border-color: var(--ink-3); font-weight: 500; }
+.btn.on, .btn[aria-pressed="true"] { background: var(--surface-2); border-color: var(--ink-2); }
+.btn.rec { color: var(--c-bad); }
+.btn.rec.on { background: var(--c-bad); border-color: var(--c-bad); color: #fff; }
+.btn:disabled { color: var(--ink-3); cursor: default; }
+
+
+.linklike { background: none; border: 0; padding: 0 0 1px; color: var(--ink-2); text-decoration: none;
+  box-shadow: inset 0 -1px 0 var(--ink-3); font-size: inherit; transition: color var(--t-fast) var(--ease); }
+.linklike:hover { color: var(--ink); box-shadow: inset 0 -1px 0 var(--ink); }
+
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 11px;
+  border: 1px solid var(--rule-strong); border-radius: var(--r-pill);
+  background: transparent; color: var(--ink-2); font-size: 12.5px; white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.chip:hover { color: var(--ink); border-color: var(--ink-2); }
+.chip[aria-pressed="true"], .chip.on { background: var(--ink); border-color: var(--ink); color: var(--ink-inverse); }
+.chip .mono, .chip.mono { font-family: var(--font-mono); font-size: 11.5px; }
+
+
+.tag {
+  display: inline-flex; align-items: center; height: 19px; padding: 0 6px;
+  border: 1px solid var(--rule-strong); border-radius: 3px;
+  font: 400 10.5px/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2);
+  white-space: nowrap;
+}
+
+
+.field, select.field, input.field {
+  height: 34px; padding: 0 10px;
+  border: 1px solid var(--rule-strong); border-radius: var(--r-control);
+  background: var(--stage); color: var(--ink); font-size: 13.5px; min-width: 0;
+}
+.field::placeholder { color: var(--ink-3); }
+.field:focus { outline: none; border-color: var(--ink-2); box-shadow: 0 0 0 3px var(--wash-2); }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--ink); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+
+
+
+.table, .prose table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.table th, .table td, .prose th, .prose td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+.table th, .prose th {
+  font: 400 var(--t-label)/1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase;
+  color: var(--ink-2); border-bottom-color: var(--rule-strong); white-space: nowrap;
+}
+.table td.n, .table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.table tr.sel td { background: var(--wash-2); }
+.table tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--light); }
+
+
+
+.info { border-left: 1px solid var(--rule-strong); padding: 2px 0 2px 12px; color: var(--ink-2); font-size: var(--t-small); max-width: 80ch; }
+.info.warn { border-left-color: var(--c-fake); }
+
+.i-btn {
+  width: 17px; height: 17px; padding: 0; border-radius: 50%;
+  border: 1px solid #9a8bb8; background: var(--stage); color: var(--c-crit);
+  font: italic 700 12px/15px var(--font-lm-roman); text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.i-btn:hover, .i-btn.open { background: var(--c-crit); border-color: var(--c-crit); color: #fff; }
+.pop {
+  width: min(360px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto;
+  background: var(--stage); border: 1px solid #cfc6df; border-radius: var(--r-pop); box-shadow: var(--shadow-pop);
+  padding: 12px 14px 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink);
+}
+.pop h4 { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; }
+.pop p { margin: 0 0 7px; }
+
+.quote { color: var(--c-quote-ink); }
+.quote .src, .src { color: var(--ink-2); font-size: 0.86em; }
+
+
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--t-caption); color: var(--ink-2); align-items: center; }
+.key span { display: inline-flex; align-items: center; gap: 7px; }
+.key .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.key .swatch { width: 16px; height: 3px; flex: none; }
+.key .line { width: 16px; height: 0; border-top: 1.5px solid; flex: none; }
+.key .line.dash { border-top-style: dashed; }
+
+
+
+.figure { background: var(--stage); border: 1px solid var(--rule); border-radius: 2px; min-width: 0; }
+.figure.ring { border: 0; box-shadow: var(--shadow-stage); }
+.figure-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 14px 18px 0; }
+.figure-head .name { font: 700 18px/1.2 var(--font-lm-sans); color: var(--f-ink); }
+.figure-head .desc { font: 400 13px/1.3 var(--font-lm-sans); color: var(--f-gray); }
+.figure-stage { position: relative; display: block; width: 100%; }
+.figure-stage canvas { display: block; width: 100%; height: auto; }
+.figure-foot { padding: 6px 18px 14px; }
+
+.caption { font: 400 var(--t-caption)/var(--lh-caption) var(--font-sans); color: var(--ink-2); max-width: 88ch; margin: 8px 0 0; }
+.figure .caption { font-family: var(--font-lm-sans); color: var(--f-soft); }
+
+.numbers { display: grid; gap: 4px; font-family: var(--font-lm-sans); color: var(--f-ink); }
+.numbers .lbl { font-size: 14px; color: var(--f-soft); }
+.numbers .big { font: 700 var(--t-numeral)/1 var(--font-lm-sans); font-variant-numeric: tabular-nums; }
+.numbers .def { font-size: 11.5px; color: var(--f-gray); }
+.numbers .row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: baseline; font-size: 13.5px; }
+.numbers .row b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.numbers .row i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+
+body.clean { background: var(--stage); }
+body.clean .topbar, body.clean .controls, body.clean .i-btn, body.clean .pop, body.clean .plate { display: none !important; }
+body.clean .figure { border-color: transparent; box-shadow: none; }
+
+
+
+mjx-container[jax="SVG"] { color: inherit; }
+mjx-container[jax="SVG"]:not([display="true"]) { white-space: nowrap; }
+mjx-container[jax="SVG"][display="true"] { display: block; margin: 0.8em 0 !important; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 2px 0; }
+mjx-container[jax="SVG"] svg { max-width: none; }
+
+mjx-container[jax="SVG"].mjx-wide { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 2px 0; }
+
+.tex { font-family: var(--font-lm-roman); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+<style>
+
+
+html{scroll-padding-top:calc(var(--bar-h) + 12px)}
+:root{--page-max:1400px;--s1:var(--c-real);--s2:var(--c-fake);--grey:#a39d90}
+.topbar .tabs,.topbar .wordmark{flex-shrink:0}
+.topbar .sub{color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+@media (max-width:900px){.topbar .sub{display:none}}
+@media (max-width:640px){.topbar{gap:10px}.tab{padding:0 8px;font-size:13px}.tab .n{display:none}}
+.viewhead{padding-top:44px;padding-bottom:6px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.viewhead .lead{max-width:92ch}
+.foot{margin-top:64px}
+.spacer{flex:1 1 auto}
+.muted{color:var(--ink-2)}.faint{color:var(--ink-3)}.mono{font-family:var(--font-mono)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:2px}
+.facts span{font-size:12.5px;color:var(--ink-2)}
+.facts b{font:400 13px var(--font-mono);color:var(--ink);font-weight:400;margin-left:4px}
+.facts .sd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.chip[disabled]{opacity:.4;cursor:default}
+.pick{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 16px;align-items:baseline}
+.pick>.lab{font:400 10.5px/1.4 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);padding-top:6px;white-space:nowrap}
+.pick>.val{display:grid;gap:7px;min-width:0}
+@media (max-width:640px){.pick{grid-template-columns:minmax(0,1fr);gap:4px}.pick>.lab{padding-top:10px}}
+.inl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--ink-2)}
+.inl label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.inl .field{width:78px;height:28px;padding:0 8px;font:400 12.5px var(--font-mono)}
+.inl .field.w2{width:120px}
+.rlead{margin:8px 0 0;color:var(--ink-2);font-size:13.5px;max-width:110ch;min-height:1.2em}
+
+
+.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media (max-width:1280px){.samples{grid-template-columns:minmax(0,1fr)}}
+.sample{display:grid;gap:14px;padding:18px 20px}
+.shead{display:flex;align-items:center;gap:10px}
+.sdot{width:10px;height:10px;border-radius:50%;flex:none}
+.sgrid{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:560px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.sprev{display:grid;gap:8px;align-content:start}
+.sprev .main{background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:6px;position:relative}
+.sprev .main svg,.sprev .two svg{display:block;width:100%;height:auto}
+.sprev .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sprev .two>div{background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:4px}
+.sprev .pn{font:400 11.5px/1.55 var(--font-mono);color:var(--ink-2)}
+.sprev .pn b{color:var(--ink);font-weight:400}
+.sprev .err{font-size:12.5px;color:var(--c-bad)}
+.sprev .busy{position:absolute;right:8px;top:6px;font:400 10.5px var(--font-mono);color:var(--ink-3)}
+.dsrow{display:grid;grid-template-columns:minmax(150px,max-content) minmax(0,1fr);gap:4px 12px;align-items:center}
+.dsm{font:400 11.5px var(--font-mono);color:var(--ink-2);white-space:nowrap}
+@media (max-width:640px){.dsrow{grid-template-columns:minmax(0,1fr)}}
+.lbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--surface-2)}
+.lbar>i{display:block;height:100%}
+
+
+.testcard{margin-top:14px;padding:18px 20px;display:grid;gap:16px}
+.kdesc{font-size:13px;color:var(--ink-2);max-width:96ch}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px}
+.runbar .status{font:400 12px var(--font-mono);color:var(--ink-2)}
+.progress{flex:1 1 160px;max-width:360px;height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s var(--ease)}
+#needs{display:grid;gap:6px;margin-top:12px}
+.info.bad{border-left-color:var(--c-bad);color:var(--ink)}
+.pill:disabled{opacity:.45;cursor:default}
+
+
+.result{margin-top:44px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.result .verdict{font:300 var(--t-title)/var(--lh-title) var(--font-serif);margin:0}
+.result .verdict sub{font-size:.55em;vertical-align:-.2em;line-height:0}
+.result .sline{margin:0;font-size:15px;line-height:1.6;max-width:96ch}
+.tablewrap{overflow-x:auto;background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card)}
+.tablewrap .table th,.tablewrap .table td{padding:8px 12px}
+.tag.rej{color:var(--c-bad);border-color:var(--c-bad)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.figs .figure svg{max-height:300px}
+@media (max-width:520px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figure .fbody{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px 16px;padding:10px 18px 0}
+@media (max-width:520px){.figure .fbody{grid-template-columns:minmax(0,1fr)}}
+.figure svg{display:block;width:100%;height:auto;font-family:var(--font-lm-sans)}
+.figure svg text{fill:var(--f-gray);font-size:12px}
+.figure .numbers{align-content:start;padding-top:6px}
+.figure .numbers .row{grid-template-columns:1fr auto}
+.kfig .fbody{grid-template-columns:minmax(0,440px) minmax(150px,1fr)}
+.kfig canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.sh2{font:300 var(--t-section)/var(--lh-section) var(--font-serif);margin:18px 0 0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.thumb{display:grid;gap:4px;align-content:start;background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:8px;color:var(--ink);min-width:0;cursor:pointer;text-align:left;font:inherit}
+.thumb:hover{border-color:var(--ink-2)}
+.thumb[aria-current="true"]{box-shadow:0 0 0 1px var(--light);border-color:var(--light)}
+.thumb svg{display:block;width:100%;height:auto}
+.thumb .cmap{background:var(--stage)}
+.thumb .tc{font-size:12px;line-height:1.35;display:flex;align-items:center;gap:6px}
+.thumb .tn{font:400 11px var(--font-mono);color:var(--ink-3)}
+.gbig{display:grid;grid-template-columns:minmax(0,560px) minmax(220px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.gbig{grid-template-columns:minmax(0,1fr)}}
+.gstage{background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:8px;min-width:0}
+.gside{background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:14px 16px;display:grid;gap:8px;font-size:13px}
+.gside .row2{display:flex;justify-content:space-between;gap:12px}
+.gside .row2 b{font:400 13px var(--font-mono)}
+details.more{border-top:1px solid var(--rule);padding-top:12px}
+details.more summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+details.more pre{background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:10px 12px;font:400 11.5px/1.5 var(--font-mono);white-space:pre-wrap;max-height:260px;overflow:auto}
+.tipbox{position:fixed;pointer-events:none;z-index:40;background:var(--stage);border:1px solid var(--rule-strong);border-radius:var(--r-pop);box-shadow:var(--shadow-rest);padding:6px 9px;font-size:12px;line-height:1.4;color:var(--ink);display:none;max-width:280px}
+.tipbox b{font-family:var(--font-mono);font-weight:400}
+
+[data-mid]{cursor:pointer}
+text[data-mid]:hover{text-decoration:underline}
+.mname{border-bottom:1px dotted var(--rule-strong)}
+.mname:hover{border-bottom-color:var(--ink)}
+.mcard{position:fixed;z-index:50;background:var(--stage);border:1px solid var(--rule-strong);border-radius:var(--r-card);box-shadow:var(--shadow-lift);padding:12px 14px;width:340px;font-size:13px;line-height:1.45;color:var(--ink);display:none}
+.mcard.on{display:block}
+.mcard .eyebrow{margin:0}
+.mcard .mt{font:400 17px/1.25 var(--font-serif);margin:3px 0 6px}
+.mcard .ml{color:var(--ink-2);margin:0 0 8px}
+.mcard .ms{font-size:12px;color:var(--ink-2);display:flex;gap:6px 14px;flex-wrap:wrap}
+.mcard .ms b{font:400 12px var(--font-mono);color:var(--ink)}
+.mcard .hint{font:400 10.5px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-top:8px}
+.mcard.open{width:min(780px,calc(100vw - 32px));max-height:min(82vh,900px);overflow:auto;padding:16px 20px 18px}
+.mcard .x{position:sticky;top:0;float:right;margin:-6px -8px 0 8px;width:28px;height:28px;border:1px solid var(--rule);border-radius:var(--r-control);background:var(--stage);cursor:pointer;font-size:16px;line-height:1;color:var(--ink-2)}
+.mcard h4{font:400 10.5px/1.4 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 4px;border-top:1px solid var(--rule);padding-top:10px}
+.mcard .mb p{margin:0 0 6px}
+.mcard .mb mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.mcard .ref{margin:0 0 8px}
+.mcard .ref .rd{font-size:12px;color:var(--ink-2)}
+.mcard .ref ul{margin:3px 0 0;padding-left:16px;font-size:12px}
+.mcard .ref li{margin:1px 0}
+.mcard .q{color:var(--c-quote-ink)}
+.mcard .no{color:var(--c-bad)}
+
+
+.mfig .fbody{grid-template-columns:minmax(0,1fr)}
+.mwrap{overflow-x:auto}
+.mwrap svg{max-width:none;height:auto}
+.dmap .fbody{grid-template-columns:minmax(0,560px) minmax(160px,1fr)}
+@media (max-width:760px){.dmap .fbody{grid-template-columns:minmax(0,1fr)}}
+
+
+.dcards{display:grid;gap:12px;margin-top:18px}
+.ovc{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:14px 18px;color:var(--ink);cursor:pointer;text-align:left;font:inherit;width:100%}
+.ovc:hover{border-color:var(--ink-2)}
+.ovc .ovp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ovc .ovp>div{background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:4px}
+.ovc .ovp svg{display:block;width:100%;height:auto}
+.ovc .ovt{display:grid;gap:5px;min-width:0}
+.ovc .ovh{font:400 var(--t-entry)/var(--lh-entry) var(--font-serif)}
+.ovc .ovd{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.ovc .ovn{font:400 11.5px/1.6 var(--font-mono);color:var(--ink-3);text-align:right;white-space:nowrap}
+@media (max-width:700px){.ovc{grid-template-columns:110px minmax(0,1fr)}.ovc .ovn{grid-column:2;text-align:left}}
+.back{font-size:13px;color:var(--ink-2);text-decoration:none}
+.back:hover{color:var(--ink)}
+.empty{padding:28px 0;color:var(--ink-2)}
+.prose h2{margin-top:36px}
+.prose .table{font:13px/1.45 var(--font-sans)}
+
+</style>
+<style>
+/* the row above the site's own tabs: the collection of experiments, one tab per experiment (as on Belief networks) */
+.xbar{display:flex;align-items:center;gap:var(--s4);height:44px;padding:0 var(--gutter);border-bottom:1px solid var(--rule)}
+.xbar .wordmark{flex-shrink:0}
+.xbar a.wordmark{color:inherit;text-decoration:none}
+.xbar a.wordmark:hover{text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px}
+.xbar .tab{text-decoration:none}
+:root{--page-max:1320px}
+.topbar .tabs{flex-shrink:1}
+@media (max-width:1000px){.tab .n{display:none}}
+.viewhead .lead{max-width:84ch}
+.sub{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 4px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.sub a{font-size:14px;color:var(--ink-2);text-decoration:none;padding:6px 12px;border:1px solid transparent;border-radius:var(--r-control)}
+.sub a:hover{color:var(--ink)}
+.sub a[aria-current="true"]{color:var(--ink);border-color:var(--rule-strong);background:var(--stage);font-weight:500}
+.dsview{margin-top:18px}
+.note{border-left:2px solid var(--rule-strong);padding:4px 0 4px 12px;font-size:13.5px;color:var(--ink-2);max-width:96ch;margin:6px 0 12px}
+select.field{height:30px;padding:0 8px;font:400 13px var(--font-sans);max-width:100%}
+
+/* collapsible sections (Compare): one line each, closed until opened */
+details.sec{border-top:1px solid var(--rule);margin:0}
+details.sec:last-of-type{border-bottom:1px solid var(--rule)}
+details.sec>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:14px 2px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font:400 15px var(--font-mono);color:var(--ink-3)}
+details.sec[open]>summary::before{content:"−"}
+details.sec>summary .st{font:300 var(--t-entry)/var(--lh-entry) var(--font-serif);color:var(--ink)}
+details.sec>summary .sd{font:400 11.5px var(--font-mono);color:var(--ink-3);white-space:nowrap}
+details.sec>summary:hover .st{text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:4px}
+details.sec>.secbody{padding:0 0 22px}
+.secctl{display:flex;gap:8px;justify-content:flex-end;margin:8px 0 4px}
+
+/* the home page: a field of random graphs, each growing edge by edge from its model */
+.hero{padding-top:56px;padding-bottom:4px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.hero .lead{max-width:80ch}
+.gfield{position:relative;height:clamp(430px,58vh,640px);margin:8px 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow:hidden;cursor:default}
+.gfield canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gfield .fcap{position:absolute;left:var(--gutter);bottom:10px;font:400 11px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);pointer-events:none}
+.gfield.hot{cursor:pointer}
+.dcards{display:grid;gap:12px;margin-top:26px}
+.dcard{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:14px 18px}
+.dcard .dpic{background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:4px;min-height:150px}
+.dcard .dpic svg{display:block;width:100%;height:auto}
+.dcard h3{font:400 var(--t-entry)/var(--lh-entry) var(--font-serif);margin:0}
+.dcard h3 a{color:inherit;text-decoration:none}
+.dcard h3 a:hover{text-decoration:underline;text-decoration-color:var(--rule-strong)}
+.dcard p{font-size:13.5px;color:var(--ink-2);line-height:1.5;margin:6px 0 8px;max-width:92ch}
+.dcard .go{display:flex;flex-wrap:wrap;gap:6px}
+.dcard .go a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--rule-strong);border-radius:var(--r-control);padding:4px 10px;background:var(--stage)}
+.dcard .go a:hover{border-color:var(--ink-2)}
+@media (max-width:700px){.dcard{grid-template-columns:110px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to the content</a>
+<div class="xbar">
+  <a class="wordmark" href="../">Experiments</a>
+  <nav class="tabs" aria-label="Experiments"><a class="tab on" href="./#/" aria-current="page">Graph comparison methods</a></nav>
+</div>
+<header class="topbar">
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" data-view="home"><span class="n">1</span>Overview</button>
+    <button class="tab" role="tab" data-view="got"><span class="n">2</span>Game of Thrones</button>
+    <button class="tab" role="tab" data-view="leemis"><span class="n">3</span>Leemis chart</button>
+    <button class="tab" role="tab" data-view="props"><span class="n">4</span>Propositions</button>
+  </nav>
+</header>
+<main id="main">
+<section id="view" aria-live="polite"></section>
+<div class="plate plate-low foot" role="presentation"></div>
+</main>
+<div class="tipbox" id="tip"></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SUP = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function num(x, d = 3){
+  if(x === null || x === undefined || !isFinite(x)) return "–";
+  const a = Math.abs(x); let s;
+  if(a !== 0 && (a < 1e-3 || a >= 1e5)){ const e = Math.floor(Math.log10(a)), m = x / 10**e; s = m.toFixed(2) + "×10" + String(e).split("").map(c => SUP[c]).join(""); }
+  else s = (+x.toPrecision(d)).toString();
+  return s.replace(/^-/, "−");
+}
+const fmtN = n => Number(n).toLocaleString("en-US");
+const pfmt = p => p == null ? "–" : p.toFixed(3);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const tip = (ev, html) => { const t = $("#tip"); if(!html){ t.style.display = "none"; return; } t.innerHTML = html; t.style.display = "block";
+  t.style.left = Math.min(ev.clientX + 14, innerWidth - t.offsetWidth - 10) + "px"; t.style.top = (ev.clientY + 14) + "px"; };
+const NS = "http://www.w3.org/2000/svg";
+const sv = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(u + " " + r.status); return r.json(); }
+const INK = [42, 33, 16];
+const mixRGB = t => INK.map(c => Math.round(255 + (c - 255) * 0.55 * Math.min(1, Math.max(0, t))));
+const mix = t => `rgb(${mixRGB(t).join(",")})`;
+
+/* ------------------------------------------------------------------ models and conditions */
+const MODEL_COL = m => m.startsWith("gemini") ? "var(--c-real)" : m.startsWith("gpt-4") ? "var(--c-fake)" : m.startsWith("claude-haiku") ? "#1baf7a" : m.startsWith("claude-sonnet") ? "#c2185b" : m.startsWith("claude-opus") ? "#9c7a00" : "var(--c-crit)";
+const MODEL_TEXT = m => m.startsWith("gemini") ? "#1f77b4" : m.startsWith("gpt-4") ? "#a85000" : m.startsWith("claude-haiku") ? "#0f7a52" : m.startsWith("claude-sonnet") ? "#c2185b" : m.startsWith("claude-opus") ? "#7a5f00" : "#7850aa";
+const shortModel = m => m.startsWith("gemini-2.5-flash-lite") ? "Gemini Flash-Lite" : m.startsWith("gpt-4.1") ? "GPT-4.1 nano" : m.startsWith("gpt-5") ? "GPT-5 nano" : m.startsWith("claude-haiku-5-5") ? "Haiku 5.5" : m.startsWith("claude-sonnet-5-5") ? "Sonnet 5.5" : m.startsWith("claude-opus-5-5") ? "Opus 5.5" : m;
+const MODEL_FULL = m => m.startsWith("gemini-2.5-flash-lite") ? "Gemini 2.5 Flash-Lite" : m.startsWith("gpt-4.1-nano") ? "GPT-4.1 nano" : m.startsWith("gpt-5-nano") ? "GPT-5 nano" : m.startsWith("claude-haiku-5-5") ? "Claude Haiku 5.5" : m.startsWith("claude-sonnet-5-5") ? "Claude Sonnet 5.5" : m.startsWith("claude-opus-5-5") ? "Claude Opus 5.5" : m;
+const condName = c => `${shortModel(c.model)} ${c.kind === "temperature" ? "T " + c.setting : c.setting}`;
+const condCell = c => `<span style="color:${MODEL_TEXT(c.model)}">${esc(shortModel(c.model))}</span>${esc(condName(c).slice(shortModel(c.model).length))}`;
+
+/* ------------------------------------------------------------------ the three datasets */
+const DS = {
+  got: { id: "got", tab: "Game of Thrones", title: "Game of Thrones, Season 1", reg: ["got"], noun: "character", nouns: "characters",
+    lead: "A list of characters from the first season of the television series <i>Game of Thrones</i> was given to several language models, which were asked for the undirected graph of interactions among them. The prompt counts as an interaction a character speaking directly after or about another, a third character speaking about both, both being named in the same stage direction, or both appearing in a scene together. Each model was run many times at several sampling temperatures (T) or reasoning efforts; a model at one setting is a condition. The reference graph is the Season 1 interaction network restricted to the listed characters.",
+    card: "Undirected interaction graphs on 50 or 25 characters, compared with the Season 1 interaction network." },
+  leemis: { id: "leemis", tab: "Leemis chart", title: "Relations among univariate distributions", reg: ["leemis"], noun: "distribution", nouns: "distributions",
+    lead: "A list of univariate probability distributions from the chart of Leemis and McQueston (2008) was given to Claude Haiku 5.5 and Claude Sonnet 5.5, which were asked for the undirected graph in which an edge joins two distributions related by a transformation, a special case, a limit or a Bayesian relation. The type of relation was not requested. Each model was run many times at three reasoning efforts; a model at one effort is a condition. The node sets contain all 76 distributions of the chart and the 40 and 20 distributions of highest degree in the chart's arrows. The reference graph contains the arrows of the online version of the chart that link to a proof. Arrows without such a link are missing from it.",
+    card: "Undirected graphs on 20, 40 or 76 distributions, compared with an incomplete reference graph." },
+  props: { id: "props", tab: "Propositions", title: "Propositions extracted from news articles", reg: ["belief_ice", "belief_ai"], noun: "proposition", nouns: "propositions",
+    lead: "The propositions were extracted from news articles on two topics: immigration enforcement in the United States, and the effects of artificial intelligence on learners. In one prompt, a model was asked for its stance on each proposition, an integer from −10 to +10 or none, and for the related pairs of propositions, each with a signed strength from −3 to +3 other than 0. A reply is therefore a graph whose nodes may carry a stance and whose edges carry a signed strength. Claude Haiku 5.5 and Claude Sonnet 5.5, and on the 40-proposition sets also Claude Opus 5.5, were run many times at three reasoning efforts; a model at one effort is a condition. Each topic has two node sets: its 40 propositions, and the same 40 together with their negations. There is no reference graph.",
+    card: "Graphs on 40 or 80 propositions with a stance on the nodes and a signed strength on the edges. There is no reference graph." },
+};
+const TOPIC = { belief_ice: "Immigration enforcement", belief_ai: "AI and learners" };
+const NODESET_NOTE = {
+  got_n50: "50 characters", got_n25: "the 25 characters of highest weighted degree in the reference, given in a prompt that lists only these 25",
+  leemis_n76: "all 76 distributions of the chart", leemis_n40: "the 40 distributions of highest degree in the chart's arrows", leemis_n20: "the 20 distributions of highest degree in the chart's arrows",
+  ice_n40: "40 propositions", ice_n80: "40 propositions and their negations", ai_n40: "40 propositions", ai_n80: "40 propositions and their negations" };
+const NSNAME = { got_n50: "50 characters", got_n25: "25 characters", leemis_n76: "76 distributions", leemis_n40: "40 distributions", leemis_n20: "20 distributions",
+  ice_n40: "40 propositions", ice_n80: "80 propositions, with negations", ai_n40: "40 propositions", ai_n80: "80 propositions, with negations" };
+let SITE = null;
+const VIEWS = {};
+async function view(ns){ if(!VIEWS[ns]) VIEWS[ns] = await getJSON(`data/views/${ns}.json`); return VIEWS[ns]; }
+const CMPD = {};
+async function cmpData(ns, mode){ const k = ns + "__" + mode; if(!CMPD[k]) CMPD[k] = await getJSON(`data/compare/${k}.json`); return CMPD[k]; }
+const nodesetsOf = d => SITE.registry.datasets.filter(x => DS[d].reg.includes(x.id));
+
+/* ------------------------------------------------------------------ routing */
+function parseHash(){ const h = location.hash.replace(/^#\/?/, ""); const k = h.indexOf("?"); const p = k < 0 ? h : h.slice(0, k);
+  return { parts: p.split("/").filter(Boolean), params: new URLSearchParams(k < 0 ? "" : h.slice(k + 1)) }; }
+let HOME = null;
+function route(){
+  const { parts } = parseHash(), d = DS[parts[0]] ? parts[0] : null;
+  if(HOME){ HOME.stop(); HOME = null; }
+  if(GR.timer){ clearInterval(GR.timer); GR.timer = null; }
+  tip(null, null);
+  $$(".topbar .tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === (d || "home"))));
+  const v = $("#view");
+  const r = d ? openDataset(v, d, ["graphs", "distances", "compare"].includes(parts[1]) ? parts[1] : "graphs") : openHome(v);
+  Promise.resolve(r).catch(e => { v.insertAdjacentHTML("afterbegin", `<div class="wrap"><p class="empty">This page could not be drawn: ${esc(e && e.message || e)}</p></div>`); console.error(e); });
+}
+function title(t){ document.title = (t ? t + " · " : "") + "Graph comparison methods · Experiments"; }
+$$(".topbar .tab").forEach(t => t.addEventListener("click", () => { location.hash = t.dataset.view === "home" ? "#/" : "#/" + t.dataset.view; }));
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+addEventListener("scroll", () => { document.documentElement.dataset.bar = scrollY > 6 ? "veil" : ""; }, { passive: true });
+
+/* ------------------------------------------------------------------ dataset pages */
+const STATE = { got: { sub: "graphs" }, leemis: { sub: "graphs" }, props: { sub: "graphs" } };
+async function openDataset(v, d, sub){
+  const D = DS[d], sets = nodesetsOf(d), ng = sets.reduce((t, x) => t + x.nodesets.reduce((s, y) => s + y.n_graphs, 0), 0);
+  const nsets = sets.reduce((t, x) => t + x.nodesets.length, 0);
+  title(D.tab);
+  v.innerHTML = `<div class="wrap viewhead"><h1 class="title">${esc(D.title)}</h1><p class="lead">${D.lead}</p>
+      <div class="facts"><span>node sets<b>${nsets}</b></span><span>graphs<b>${fmtN(ng)}</b></span><span>models<b>${new Set(SITE.models[d]).size}</b></span></div>
+      <nav class="sub" aria-label="${esc(D.tab)}">${[["graphs", "Graphs"], ["distances", "Distances"], ["compare", "Compare"]].map(([k, l]) => `<a href="#/${d}/${k}" aria-current="${k === sub}">${l}</a>`).join("")}</nav></div>
+    <div class="wrap dsview" id="dsBody"><p class="empty">Loading…</p></div>`;
+  const body = $("#dsBody");
+  if(sub === "graphs") return renderGraphs(body, d);
+  if(sub === "distances") return renderDistances(body, d);
+  return renderCompare(body, d);
+}
+/* the node set (and for propositions, the topic and the graph type) shared by the three views of a dataset */
+const PICK = { got: { ns: "got_n50", mode: "simple" }, leemis: { ns: "leemis_n76", mode: "simple" }, props: { ns: "ice_n40", mode: "features", topic: "belief_ice" } };
+const chipsOf = (attr, items, cur) => items.map(([v, l]) => `<button class="chip" type="button" data-${attr}="${esc(v)}" aria-pressed="${v === cur}">${l}</button>`).join("");
+function pickRows(d, o = {}){
+  const P = PICK[d], sets = nodesetsOf(d);
+  let h = "";
+  if(d === "props"){ const ds = sets.find(x => x.id === P.topic) || sets[0]; P.topic = ds.id;
+    if(!ds.nodesets.some(x => x.id === P.ns)) P.ns = ds.nodesets.find(x => x.n_nodes === 40)?.id || ds.nodesets[0].id;
+    h += `<span class="lab">Topic</span><div class="val"><div class="chips">${chipsOf("pt", sets.map(x => [x.id, esc(TOPIC[x.id] || x.name)]), P.topic)}</div></div>`;
+    h += `<span class="lab">Node set</span><div class="val"><div class="chips">${chipsOf("pn", [...ds.nodesets].sort((a, b) => a.n_nodes - b.n_nodes).map(x => [x.id, esc(NSNAME[x.id] || x.name)]), P.ns)}</div></div>`;
+    if(o.mode) h += `<span class="lab">Graph type</span><div class="val"><div class="chips">${chipsOf("pm", [["simple", "Simple graph"], ["features", "Graph with node and edge features"]], P.mode)}</div></div>`;
+  } else {
+    const all = sets.flatMap(x => x.nodesets).filter(x => !o.only || o.only.includes(x.id));
+    if(!all.some(x => x.id === P.ns)) P.ns = all[0].id;
+    h += `<span class="lab">Node set</span><div class="val"><div class="chips">${chipsOf("pn", all.map(x => [x.id, esc(NSNAME[x.id] || x.name)]), P.ns)}</div></div>`;
+  }
+  return h;
+}
+function bindPick(box, d, redraw){
+  const P = PICK[d];
+  $$("[data-pt]", box).forEach(b => b.addEventListener("click", () => { P.topic = b.dataset.pt; const n = P.ns.endsWith("80") ? 80 : 40;
+    const ds = nodesetsOf(d).find(x => x.id === P.topic); P.ns = (ds.nodesets.find(x => x.n_nodes === n) || ds.nodesets[0]).id; redraw(); }));
+  $$("[data-pn]", box).forEach(b => b.addEventListener("click", () => { P.ns = b.dataset.pn; redraw(); }));
+  $$("[data-pm]", box).forEach(b => b.addEventListener("click", () => { P.mode = b.dataset.pm; redraw(); }));
+}
+</script>
+<script>
+/* ------------------------------------------------------------------ Graphs: every node set, every replication
+   Drawings, play and statistics as in the lab's Graphs tab (gtst_lab/template.html, grPos to renderGraphs); the dataset is
+   fixed by the page's tab, and the wording is the site's. Colours: signed edges blue #2a78d6 / orange #eb6834; reference
+   views green #0e6e3f / red #ee6650 / faint grey (validated with the dataviz validator, light surface). */
+const CLUS_COL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
+const GT_COL = { ok: "#0e6e3f", bad: "#ee6650", miss: "rgba(38,34,29,0.14)", ref: "rgba(38,34,29,0.42)" };
+const GR = { view: { got: "ref", leemis: "each", props: "each" }, cond: 0, g: 0, stat: "tri", showMean: false, speed: 10, timer: null };
+const SIGN_COL = { pos: "#2a78d6", neg: "#eb6834" };
+const blockSizes = b => { const s = new Array(Math.max(...b) + 1).fill(0); b.forEach(k => s[k]++); return s; };
+const mixHex = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return "#" + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, "0")).join(""); };
+const stanceFill = s => s == null || Number.isNaN(s) ? "#fff" : s >= 0 ? mixHex("#f4f1ea", SIGN_COL.pos, Math.min(1, s / 10)) : mixHex("#f4f1ea", SIGN_COL.neg, Math.min(1, -s / 10));
+function nodeLabel(g, p, name){
+  const ca = Math.cos(p.a), right = ca >= -1e-9, tx = p.x + 10 * ca, ty = p.y + 10 * Math.sin(p.a), d = p.a * 180 / Math.PI;
+  const tt = sv("text", { x: tx, y: ty, "text-anchor": right ? "start" : "end", "dominant-baseline": "middle", transform: `rotate(${right ? d : d + 180},${tx},${ty})`, style: "font:400 9.5px var(--font-mono);fill:#3a342a" }, g); tt.textContent = name;
+}
+function grPos(N, S, withNames){
+  if(N._lab == null) N._lab = Math.max(96, 14 + 5.9 * Math.max(...N.nodes.map(x => x.label.length)));
+  const n = N.nodes.length, R = S / 2 - (withNames ? N._lab : 8), cx = S / 2, cy = S / 2, slot = new Array(n);
+  const gs = N.groups ? blockSizes(N.groups) : null, alone = v => gs && gs[N.groups[v]] === 1, GAP = N.dataset === "got" ? 1.6 : 0.7;
+  let t = 0;
+  N.order.forEach((v, i) => { const u = N.order[i - 1]; if(i && gs && !(alone(v) && alone(u)) && N.groups[v] !== N.groups[u]) t += GAP; slot[v] = t; t += 1; });
+  return slot.map(s => { const a = -Math.PI / 2 + 2 * Math.PI * s / t; return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a }; });
+}
+const grKey = (n, u, v) => u < v ? u * n + v : v * n + u;
+function grDraw(N, o){
+  /* o.mode: "plain" | "signed" | "ref" | "freq" | "reference"; o.g: one graph; o.cond: a condition (freq) */
+  const n = N.nodes.length, S = o.size, cx = S / 2, cy = S / 2, pos = grPos(N, S, o.names), big = !!o.names;
+  const svg = sv("svg", { viewBox: `0 0 ${S} ${S}`, role: "img", style: "display:block;width:100%;height:auto" });
+  const gh = sv("g", { class: "gr-hl" }, svg), gm = sv("g", {}, svg), ge = sv("g", {}, svg), gn = sv("g", {}, svg), deg = new Array(n).fill(0), fill = new Array(n).fill("#fff");
+  const Rr = Math.hypot(pos[0].x - cx, pos[0].y - cy) || 1, dip = big ? 30 : 10;
+  const grArc = (a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dm = Math.hypot(mx - cx, my - cy) || 1, ch = Math.hypot(a.x - b.x, a.y - b.y) / (2 * Rr);
+    const k = Math.min(0.42 + 0.58 * (1 - Math.min(1, ch)) ** 3, (Rr - dip) / dm);
+    return `M${a.x},${a.y} Q${cx + (mx - cx) * k},${cy + (my - cy) * k} ${b.x},${b.y}`; };
+  const path = (u, v, attrs, g) => sv("path", Object.assign({ d: grArc(pos[u], pos[v]), fill: "none" }, attrs), g);
+  const T = N.reference ? new Set(N.reference.edges.map(([u, v]) => grKey(n, u, v))) : null;
+  let extra = new Array(n).fill("");
+  if(o.mode === "reference"){
+    N.reference.edges.forEach(([u, v]) => { deg[u]++; deg[v]++; path(u, v, { stroke: GT_COL.ref, "stroke-width": big ? 1.1 : 0.8 }, ge); });
+  } else if(o.mode === "freq"){
+    const G = o.cond.graphs, cnt = new Map(), wsum = new Map(), ssum = new Array(n).fill(0), sn = new Array(n).fill(0);
+    G.forEach(g => { g.e.forEach(([u, v], k) => { const key = grKey(n, u, v); cnt.set(key, (cnt.get(key) || 0) + 1); if(g.w) wsum.set(key, (wsum.get(key) || 0) + g.w[k]); });
+      if(g.s) g.s.forEach((s, v) => { if(s != null){ ssum[v] += s; sn[v]++; } }); });
+    [...cnt.entries()].sort((a, b) => a[1] - b[1]).forEach(([key, c]) => { const u = Math.floor(key / n), v = key % n, f = c / G.length;
+      deg[u] += f; deg[v] += f;
+      const col = o.refColour && T ? (T.has(key) ? GT_COL.ok : GT_COL.bad) : N.edge_kind === "signed" ? (wsum.get(key) >= 0 ? SIGN_COL.pos : SIGN_COL.neg) : "#26221d";
+      path(u, v, { stroke: col, "stroke-opacity": 0.06 + 0.9 * f, "stroke-width": (big ? 0.5 : 0.35) + (big ? 2.2 : 1.2) * f, "data-k": key }, ge); });
+    if(o.refColour && T) N.reference.edges.forEach(([u, v]) => { if(!cnt.has(grKey(n, u, v))) path(u, v, { stroke: GT_COL.miss, "stroke-width": big ? 1.1 : 0.8 }, gm); });
+    if(N.edge_kind === "signed") for(let v = 0; v < n; v++){ fill[v] = sn[v] ? stanceFill(ssum[v] / sn[v]) : "#fff"; extra[v] = sn[v] ? `<br>mean stance ${(ssum[v] / sn[v]).toFixed(1)} over the ${sn[v]} graphs in which it has one` : "<br>no stance in any graph"; }
+    extra = extra.map((x, v) => `${x}<br>mean degree over the condition's graphs: ${deg[v].toFixed(1)}`);
+  } else {
+    const g = o.g, has = new Set(g.e.map(([u, v]) => grKey(n, u, v)));
+    if(o.mode === "ref") N.reference.edges.forEach(([u, v]) => { if(!has.has(grKey(n, u, v))) path(u, v, { stroke: GT_COL.miss, "stroke-width": big ? 1.1 : 0.8 }, gm); });
+    const order = g.e.map((e, k) => k).sort((a, b) => g.w ? Math.abs(g.w[a]) - Math.abs(g.w[b]) : 0);
+    order.forEach(k => { const [u, v] = g.e[k]; deg[u]++; deg[v]++;
+      let stroke = "#26221d", width = big ? 1.1 : 0.8, op = 0.55;
+      if(o.mode === "ref"){ stroke = T.has(grKey(n, u, v)) ? GT_COL.ok : GT_COL.bad; op = 1; width = big ? 1.3 : 0.9; }
+      if(o.mode === "signed"){ const w = g.w[k]; stroke = w >= 0 ? SIGN_COL.pos : SIGN_COL.neg; op = 0.85; width = (big ? 0.6 : 0.4) * Math.max(1, Math.abs(w)); }
+      path(u, v, { stroke, "stroke-opacity": op, "stroke-width": width }, ge); });
+    if(g.s) for(let v = 0; v < n; v++){ fill[v] = stanceFill(g.s[v]); extra[v] = `<br>stance ${g.s[v] == null ? "none" : g.s[v]}`; }
+  }
+  for(let v = 0; v < n; v++){ const p = pos[v], gg = sv("g", {}, gn), nd = N.nodes[v];
+    const nul = N.edge_kind === "signed" && fill[v] === "#fff";
+    sv("circle", Object.assign({ cx: p.x, cy: p.y, r: big ? 4.6 : 2.8, fill: fill[v], stroke: "#26221d", "stroke-width": big ? 1.1 : 0.8 }, nul ? { "stroke-dasharray": big ? "2 1.5" : "1.2 1" } : {}), gg);
+    if(big) nodeLabel(gg, p, nd.label);
+    gg.addEventListener("mousemove", ev => tip(ev, `<b>${esc(nd.label)}</b>${nd.text ? `<br>${esc(nd.text)}` : ""}${o.mode === "freq" ? "" : `<br>degree ${deg[v]}`}${extra[v]}`));
+    gg.addEventListener("mouseleave", ev => tip(ev, null)); }
+  return svg;
+}
+function grStats(N, c){
+  const n = N.nodes.length, G = c.graphs, m = G.map(g => g.e.length), mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+  const sd = a => { const mu = mean(a); return a.length > 1 ? Math.sqrt(a.reduce((x, y) => x + (y - mu) ** 2, 0) / (a.length - 1)) : 0; };
+  const iso = G.map(g => { const d = new Array(n).fill(0); g.e.forEach(([u, v]) => { d[u]++; d[v]++; }); return d.filter(x => !x).length; });
+  const sets = G.map(g => new Set(g.e.map(([u, v]) => grKey(n, u, v)))); let js = 0, jn = 0;
+  for(let a = 0; a < sets.length; a++) for(let b = a + 1; b < sets.length; b++){ let i = 0; sets[a].forEach(k => { if(sets[b].has(k)) i++; }); const un = sets[a].size + sets[b].size - i; js += un ? i / un : 1; jn++; }
+  const out = { g: G.length, m: mean(m), sd: sd(m), iso: mean(iso), jac: jn ? js / jn : NaN };
+  if(N.edge_kind === "signed"){ const W = G.flatMap(g => g.w); out.neg = W.filter(w => w < 0).length / Math.max(1, W.length); out.absw = mean(W.map(Math.abs));
+    const Sx = G.flatMap(g => g.s); out.nul = Sx.filter(s => s == null).length / Math.max(1, Sx.length); const sv_ = Sx.filter(s => s != null); out.st = mean(sv_.map(Math.abs)); }
+  if(N.reference){ const T = new Set(N.reference.edges.map(([u, v]) => grKey(n, u, v))), NT = T.size;
+    const q = sets.map(s => { let ok = 0; s.forEach(k => { if(T.has(k)) ok++; }); return { ok, n: s.size }; });
+    out.ok = mean(q.map(x => x.ok)); out.prec = mean(q.map(x => x.n ? x.ok / x.n : 0)); out.rec = mean(q.map(x => x.ok / NT)); }
+  return out;
+}
+const HL_COL = "#ffd000";
+function grArcFn(pos, cx, cy, dip){
+  const Rr = Math.hypot(pos[0].x - cx, pos[0].y - cy) || 1;
+  return (a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dm = Math.hypot(mx - cx, my - cy) || 1, ch = Math.hypot(a.x - b.x, a.y - b.y) / (2 * Rr);
+    const k = Math.min(0.42 + 0.58 * (1 - Math.min(1, ch)) ** 3, (Rr - dip) / dm); return `M${a.x},${a.y} Q${cx + (mx - cx) * k},${cy + (my - cy) * k} ${b.x},${b.y}`; };
+}
+function grBuild(N, g, mode, S){
+  const n = N.nodes.length, cx = S / 2, cy = S / 2, pos = grPos(N, S, true), arcd = grArcFn(pos, cx, cy, 30);
+  const svg = sv("svg", { viewBox: `0 0 ${S} ${S}`, role: "img", style: "display:block;width:100%;height:auto" });
+  const gm = sv("g", {}, svg), ge = sv("g", {}, svg), gn = sv("g", {}, svg);
+  const T = N.reference ? new Set(N.reference.edges.map(([u, v]) => grKey(n, u, v))) : null, miss = new Map();
+  if(mode === "ref") N.reference.edges.forEach(([u, v]) => miss.set(grKey(n, u, v), sv("path", { d: arcd(pos[u], pos[v]), fill: "none", stroke: GT_COL.miss, "stroke-width": 1.1 }, gm)));
+  const deg = new Array(n).fill(0); g.e.forEach(([u, v]) => { deg[u]++; deg[v]++; });
+  for(let v = 0; v < n; v++){ const p = pos[v], gg = sv("g", {}, gn), nd = N.nodes[v], f = g.s ? stanceFill(g.s[v]) : "#fff";
+    sv("circle", Object.assign({ cx: p.x, cy: p.y, r: 4.6, fill: f, stroke: "#26221d", "stroke-width": 1.1 }, g.s && g.s[v] == null ? { "stroke-dasharray": "2 1.5" } : {}), gg);
+    nodeLabel(gg, p, nd.label);
+    gg.addEventListener("mousemove", ev => tip(ev, `<b>${esc(nd.label)}</b>${nd.text ? `<br>${esc(nd.text)}` : ""}<br>degree ${deg[v]}${g.s ? `<br>stance ${g.s[v] == null ? "none" : g.s[v]}` : ""}`));
+    gg.addEventListener("mouseleave", ev => tip(ev, null)); }
+  const paths = []; let t = 0;
+  const style = k => { const [u, v] = g.e[k], key = grKey(n, u, v); if(mode === "ref") return { stroke: T.has(key) ? GT_COL.ok : GT_COL.bad, op: 1, w: 1.3 };
+    if(mode === "signed"){ const w = g.w[k]; return { stroke: w >= 0 ? SIGN_COL.pos : SIGN_COL.neg, op: 0.85, w: 0.6 * Math.max(1, Math.abs(w)) }; } return { stroke: "#26221d", op: 0.55, w: 1.1 }; };
+  const mark = (k, on) => { if(k < 0 || !paths[k]) return; const st = style(k); paths[k].setAttribute("stroke-width", on ? st.w + 1.6 : st.w); paths[k].setAttribute("stroke-opacity", on ? 1 : st.op); };
+  const add = k => { const [u, v] = g.e[k], st = style(k), mp = miss.get(grKey(n, u, v)); if(mp) mp.style.display = "none";
+    mark(k - 1, false); paths.push(sv("path", { d: arcd(pos[u], pos[v]), fill: "none", stroke: st.stroke, "stroke-opacity": st.op, "stroke-width": st.w }, ge)); };
+  const drop = () => { const k = paths.length - 1, [u, v] = g.e[k], mp = miss.get(grKey(n, u, v)); if(mp) mp.style.display = ""; paths.pop().remove(); };
+  return { svg, m: g.e.length, get t(){ return t; },
+    setT(tt, live){ tt = Math.max(0, Math.min(g.e.length, tt)); mark(t - 1, false); while(t < tt) add(t++); while(t > tt){ drop(); t--; } if(live && t > 0 && t < g.e.length) mark(t - 1, true); } };
+}
+function grHL(svg){
+  const gh = svg.querySelector("g.gr-hl"), on = [];
+  return { set(keys){ while(on.length > keys.length) on.pop().remove();
+    while(on.length < keys.length){ const p = svg.querySelector(`path[data-k="${keys[on.length]}"]`);
+      on.push(p ? sv("path", { d: p.getAttribute("d"), fill: "none", stroke: HL_COL, "stroke-opacity": 0.5, "stroke-width": (+p.getAttribute("stroke-width")) + 3.2, "stroke-linecap": "round" }, gh) : sv("g", {}, gh)); } } };
+}
+function grStatList(N){
+  const L = [["edges", "Edges"], ["tri", "Triangles"], ["trans", "Transitivity"], ["comp", "Connected components"], ["lcc", "Largest component"], ["iso", "Isolated nodes"], ["maxdeg", "Largest degree"], ["meandeg", "Mean degree"]];
+  if(N.reference) L.push(["refin", "Edges in the reference"], ["refprec", "Share of edges in the reference"], ["refrec", "Share of reference edges present"]);
+  if(N.edge_kind === "signed") L.push(["neg", "Negative edges"], ["negshare", "Share of negative edges"], ["bal", "Share of balanced triangles"]);
+  return L;
+}
+function grSeries(N, g){
+  const n = N.nodes.length, m = g.e.length, adj = Array.from({ length: n }, () => new Map()), deg = new Array(n).fill(0), par = [...Array(n).keys()], sz = new Array(n).fill(1);
+  const find = x => { while(par[x] !== x){ par[x] = par[par[x]]; x = par[x]; } return x; };
+  const T = N.reference ? new Set(N.reference.edges.map(([u, v]) => grKey(n, u, v))) : null, NT = T ? T.size : 0;
+  let tri = 0, triples = 0, comp = n, lcc = 1, nonIso = 0, maxd = 0, refin = 0, neg = 0, bal = 0;
+  const S = {}; grStatList(N).forEach(([k]) => S[k] = []);
+  const push = t => { const put = (k, v) => { if(S[k]) S[k].push(v); };
+    put("edges", t); put("tri", tri); put("trans", triples ? 3 * tri / triples : null); put("comp", comp); put("lcc", lcc); put("iso", n - nonIso); put("maxdeg", maxd); put("meandeg", 2 * t / n);
+    put("refin", refin); put("refprec", t ? refin / t : null); put("refrec", NT ? refin / NT : null); put("neg", neg); put("negshare", t ? neg / t : null); put("bal", tri ? bal / tri : null); };
+  push(0);
+  for(let k = 0; k < m; k++){ const [u, v] = g.e[k], w = g.w ? g.w[k] : 1, [a, b] = adj[u].size < adj[v].size ? [u, v] : [v, u];
+    adj[a].forEach((wa, x) => { if(adj[b].has(x)){ tri++; if(Math.sign(w) * Math.sign(wa) * Math.sign(adj[b].get(x)) > 0) bal++; } });
+    triples += deg[u] + deg[v]; if(!deg[u]) nonIso++; if(!deg[v]) nonIso++; deg[u]++; deg[v]++; maxd = Math.max(maxd, deg[u], deg[v]);
+    adj[u].set(v, w); adj[v].set(u, w);
+    const ru = find(u), rv = find(v); if(ru !== rv){ par[ru] = rv; sz[rv] += sz[ru]; comp--; lcc = Math.max(lcc, sz[rv]); }
+    if(T && T.has(grKey(n, u, v))) refin++; if(w < 0) neg++; push(k + 1); }
+  return S;
+}
+function grChart(box, y, ym, label, col, onPick){
+  const W = 760, H = 220, L = 52, R = 110, Tp = 12, B = 32, m = y.length - 1, vals = y.concat(ym || []).filter(v => v != null && Number.isFinite(v));
+  let y0 = Math.min(0, ...vals), y1 = Math.max(...vals, 1e-9); if(y1 === y0) y1 = y0 + 1; y1 += (y1 - y0) * 0.06;
+  const X = t => L + (W - L - R) * (m ? t / m : 0), Y = v => Tp + (H - Tp - B) * (1 - (v - y0) / (y1 - y0));
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", style: "display:block;width:100%;height:auto" });
+  const fmt = v => v == null ? "–" : Number.isInteger(v) ? String(v) : v.toFixed(3);
+  const nice = (a, b, k) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / k || 1))), s = [1, 2, 5, 10].map(f => f * st).find(f => (b - a) / f <= k) || st * 10; const out = []; for(let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) out.push(+v.toFixed(10)); return out; };
+  nice(y0, y1, 4).forEach(v => { sv("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "rgba(38,34,29,0.1)" }, svg); const tt = sv("text", { x: L - 6, y: Y(v), "text-anchor": "end", "dominant-baseline": "middle", style: "font:400 10px var(--font-mono);fill:#6b645a" }, svg); tt.textContent = fmt(v); });
+  nice(0, m, 6).forEach(v => { const tt = sv("text", { x: X(v), y: H - B + 16, "text-anchor": "middle", style: "font:400 10px var(--font-mono);fill:#6b645a" }, svg); tt.textContent = v; });
+  const xl = sv("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle", style: "font:400 11px var(--font-sans);fill:#6b645a" }, svg); xl.textContent = "Edges added, in the order of the reply";
+  sv("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "rgba(38,34,29,0.35)" }, svg);
+  const line = (arr, attrs) => { let d = "", pen = false; arr.forEach((v, t) => { if(v == null || !Number.isFinite(v)){ pen = false; return; } d += `${pen ? "L" : "M"}${X(t)},${Y(v)}`; pen = true; }); return d ? sv("path", Object.assign({ d, fill: "none" }, attrs), svg) : null; };
+  const lastOf = arr => { for(let t = arr.length - 1; t >= 0; t--) if(arr[t] != null && Number.isFinite(arr[t])) return t; return -1; };
+  if(ym){ line(ym, { stroke: "#8a8378", "stroke-width": 1.5, "stroke-dasharray": "5 4" }); const t = lastOf(ym); if(t >= 0){ const tl = sv("text", { x: X(t) + 6, y: Y(ym[t]), "dominant-baseline": "middle", style: "font:400 11px var(--font-sans);fill:#6b645a" }, svg); tl.textContent = "condition mean"; } }
+  line(y, { stroke: col, "stroke-width": 2, "stroke-linejoin": "round" });
+  { const t = lastOf(y); if(t >= 0){ const tl = sv("text", { x: X(t) + 6, y: Y(y[t]) + (ym ? -10 : 0), "dominant-baseline": "middle", style: "font:500 11px var(--font-sans);fill:#26221d" }, svg); tl.textContent = "this graph"; } }
+  const cur = sv("line", { y1: Tp, y2: H - B, stroke: "rgba(38,34,29,0.45)", "stroke-dasharray": "2 3" }, svg), dot = sv("circle", { r: 4.5, fill: col, stroke: "#fff", "stroke-width": 2 }, svg);
+  const hit = sv("rect", { x: L, y: Tp, width: W - L - R, height: H - Tp - B, fill: "transparent", style: "cursor:pointer" }, svg);
+  const tAt = ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width; return Math.max(0, Math.min(m, Math.round((px - L) / (W - L - R) * m))); };
+  hit.addEventListener("mousemove", ev => { const t = tAt(ev); tip(ev, `<b>After ${t} edge${t === 1 ? "" : "s"}</b><br>${esc(label)}: ${fmt(y[t])}${ym ? `<br>Condition mean: ${fmt(ym[t])}` : ""}`); });
+  hit.addEventListener("mouseleave", ev => tip(ev, null)); hit.addEventListener("click", ev => onPick(tAt(ev)));
+  box.innerHTML = ""; box.appendChild(svg);
+  return { setT(t){ const v = y[t]; cur.setAttribute("x1", X(t)); cur.setAttribute("x2", X(t)); if(v == null || !Number.isFinite(v)) dot.style.display = "none"; else { dot.style.display = ""; dot.setAttribute("cx", X(t)); dot.setAttribute("cy", Y(v)); } } };
+}
+async function renderGraphs(box, d){
+  if(GR.timer){ clearInterval(GR.timer); GR.timer = null; }
+  const redraw = () => renderGraphs(box, d);
+  const head = pickRows(d), P = PICK[d];
+  const NSm = SITE.registry.datasets.flatMap(x => x.nodesets).find(x => x.id === P.ns);
+  if(!VIEWS[P.ns]) box.innerHTML = `<p class="empty">Loading ${esc(NSNAME[P.ns] || NSm.name)}…</p>`;
+  const N = await view(P.ns), C = N.conditions, signed = N.edge_kind === "signed", hasRef = !!N.reference;
+  let mode0 = GR.view[d]; if(mode0 === "ref" && !hasRef) mode0 = GR.view[d] = "each";
+  GR.cond = Math.min(GR.cond, C.length - 1);
+  const NG = Math.max(...C.map(c => c.graphs.length)); GR.g = Math.min(GR.g, NG - 1);
+  if(!N._stats) N._stats = C.map(c => grStats(N, c));
+  const VIEWS_ = [["each", "One graph"], ["freq", "All graphs of a condition"]].concat(hasRef ? [["ref", "One graph against the reference"]] : []);
+  const freq = mode0 === "freq";
+  box.innerHTML = `<div class="pick" style="margin:0 0 8px">${head}
+      <span class="lab">View</span><div class="val"><div class="chips">${chipsOf("grv", VIEWS_, mode0)}</div></div>
+      <span class="lab">Condition</span><div class="val"><div class="chips">${C.map((c, a) => `<button class="chip" type="button" data-grc="${a}" aria-pressed="${a === GR.cond}">${condCell(c)}</button>`).join("")}</div></div>
+      ${freq ? "" : `<span class="lab">Graph</span><div class="val"><div class="inl"><button class="chip" type="button" data-grg="-1" aria-label="Previous graph">◀</button><span class="mono" id="grGi"></span><button class="chip" type="button" data-grg="1" aria-label="Next graph">▶</button></div></div>`}</div>
+    ${hasRef ? `<p class="caption" style="margin:0 0 8px">The reference graph on these ${N.nodes.length} ${esc(DS[d].nouns)} has ${N.reference.edges.length} edges.</p>` : ""}
+    <div class="key" id="grKey" style="margin-bottom:8px;row-gap:4px"></div>
+    <div class="thumbs" id="grThumbs" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+    <div class="figure" style="margin-top:14px"><div class="figure-head"><span class="name" id="grName"></span><span class="desc" id="grDesc"></span>${freq ? "" : `<span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center"><button class="chip" type="button" data-grg="-1" aria-label="Previous graph">◀</button><span class="mono" id="grGi2" style="font-size:12.5px"></span><button class="chip" type="button" data-grg="1" aria-label="Next graph">▶</button></span>`}</div>
+      ${freq ? "" : `<div id="grPlay" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px 0">
+        <button class="chip" type="button" data-gp="play" id="grPlayBtn" style="min-width:84px">▶ Play</button>
+        <button class="chip" type="button" data-gp="0" aria-label="Back to no edges">⏮</button><button class="chip" type="button" data-gp="-1" aria-label="Remove the last edge">−1</button>
+        <button class="chip" type="button" data-gp="1" aria-label="Add the next edge">+1</button><button class="chip" type="button" data-gp="end" aria-label="All edges">⏭</button>
+        <input type="range" id="grT" min="0" max="1" value="1" step="1" style="flex:1;min-width:140px" aria-label="Edges added">
+        <span class="mono" id="grTl" style="font-size:12.5px;min-width:110px"></span>
+        <label class="faint" style="display:inline-flex;gap:4px;align-items:center">Speed <select id="grSpeed">${[2, 5, 10, 25, 60].map(x => `<option value="${x}"${x === GR.speed ? " selected" : ""}>${x} edges/s</option>`).join("")}</select></label></div>
+        <p class="caption" id="grEdgeNow" style="margin:4px 14px 0;min-height:1.35em"></p>`}
+      <div class="fbody" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start"><div id="grBig"></div><div id="grSide"></div></div>
+      <div class="figure-foot"><p class="caption" id="grFoot"></p></div></div>
+    ${freq ? "" : `<div class="figure" style="margin-top:14px"><div class="figure-head"><span class="name">Statistics after each added edge</span><span class="desc" id="grStatDesc"></span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px 0"><div class="chips">${grStatList(N).map(([k, l]) => `<button class="chip" type="button" data-gst="${k}" aria-pressed="${k === GR.stat}">${esc(l)}</button>`).join("")}</div>
+        <label class="faint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="grMean"${GR.showMean ? " checked" : ""}>Condition mean</label></div>
+      <div class="fbody" style="grid-template-columns:minmax(0,1fr)"><div id="grStat"></div></div>
+      <div class="figure-foot"><p class="caption" id="grStatFoot"></p></div></div>`}
+    <div id="grTable"></div>
+    <details style="margin-top:10px"><summary class="caption" style="cursor:pointer">The ${N.nodes.length} ${esc(DS[d].nouns)}</summary><div class="tablewrap"><table class="table"><thead><tr><th>Label</th><th>Identifier in the prompt</th>${N.nodes.some(x => x.text) ? "<th>Text</th>" : ""}</tr></thead><tbody>
+      ${N.order.map(v => N.nodes[v]).map(x => `<tr><td class="mono" style="white-space:nowrap">${esc(x.label)}</td><td class="mono">${esc(x.id)}</td>${N.nodes.some(y => y.text) ? `<td>${esc(x.text || "")}</td>` : ""}</tr>`).join("")}</tbody></table></div></details>`;
+  bindPick(box, d, () => { GR.g = 0; redraw(); });
+  const mode = mode0 === "ref" ? "ref" : freq ? "freq" : signed ? "signed" : "plain";
+  const swl = (c, w, op) => `<i class="swatch" style="height:${w}px;width:18px;border-radius:2px;background:${c};opacity:${op ?? 1};border:0"></i>`;
+  const swk = (c, dash) => `<i class="swatch" style="height:10px;width:10px;border-radius:50%;background:${c};border:1px ${dash ? "dashed" : "solid"} #26221d"></i>`;
+  $("#grKey").innerHTML = mode === "ref" ? `<span>${swl(GT_COL.ok, 3)}edge in the reference</span><span>${swl(GT_COL.bad, 3)}edge not in the reference</span><span>${swl("rgba(38,34,29,0.28)", 2)}reference edge missing from the graph</span>`
+    : signed && mode === "freq" ? `<span>${swl(SIGN_COL.pos, 3)}positive summed strength</span><span>${swl(SIGN_COL.neg, 3)}negative summed strength</span><span>width: share of graphs with the edge</span><span>${swk(stanceFill(10))}mean stance +10</span><span>${swk(stanceFill(0))}mean stance 0</span><span>${swk(stanceFill(-10))}mean stance −10</span><span>${swk("#fff", true)}no stance</span>`
+    : signed ? `<span>${swl(SIGN_COL.pos, 3)}positive edge</span><span>${swl(SIGN_COL.neg, 3)}negative edge</span><span>width: absolute strength, 1 to 3</span><span>${swk(stanceFill(10))}stance +10</span><span>${swk(stanceFill(0))}stance 0</span><span>${swk(stanceFill(-10))}stance −10</span><span>${swk("#fff", true)}no stance</span>`
+    : mode === "freq" ? `<span>${swl("#26221d", 3, 0.95)}edge in all graphs</span><span>${swl("#26221d", 1, 0.3)}edge in a small share of graphs</span>` : `<span>${swl("#26221d", 2, 0.55)}edge</span>`;
+  const th = $("#grThumbs"); th.innerHTML = "";
+  C.forEach((c, a) => { const st = N._stats[a], g = c.graphs[GR.g], b = document.createElement("button"); b.type = "button"; b.className = "thumb";
+    if(a === GR.cond) b.setAttribute("aria-current", "true");
+    let line; if(mode === "freq") line = `${st.g} graphs, ${st.m.toFixed(1)} edges on average`;
+    else if(!g) line = "no graph";
+    else if(mode === "ref"){ const T = new Set(N.reference.edges.map(([u, v]) => grKey(N.nodes.length, u, v))), ok = g.e.filter(([u, v]) => T.has(grKey(N.nodes.length, u, v))).length; line = `${ok} of ${g.e.length} edges in the reference`; }
+    else line = `${g.e.length} edges${signed ? `, ${g.w.filter(w => w < 0).length} negative` : ""}`;
+    b.innerHTML = `<div class="cmap"></div><div class="tc" style="font-weight:500"><span>${condCell(c)}</span></div><div class="tn">${line}</div>`;
+    if(mode === "freq" || g) $(".cmap", b).appendChild(grDraw(N, { size: 200, mode, g, cond: c }));
+    b.addEventListener("click", () => { GR.cond = a; redraw(); });
+    th.appendChild(b); });
+  const c = C[GR.cond], g = c.graphs[GR.g], st = N._stats[GR.cond];
+  if($("#grGi")){ $("#grGi").textContent = `${GR.g + 1} of ${NG}`; $("#grGi2").textContent = `${GR.g + 1} of ${NG}`; }
+  $("#grName").textContent = `${condName(c)}, ${freq ? "all graphs" : `graph ${GR.g + 1}`}`;
+  $("#grDesc").textContent = freq ? `${st.g} graphs with ${st.m.toFixed(1)} ± ${st.sd.toFixed(1)} edges; mean pairwise Jaccard index ${st.jac.toFixed(2)}`
+    : g ? `${g.e.length} edges${signed ? `, ${g.w.filter(w => w < 0).length} of them negative; no stance on ${g.s.filter(s => s == null).length} of ${N.nodes.length} ${DS[d].nouns}` : ""}` : "no graph";
+  const big = $("#grBig"); big.innerHTML = ""; let Bld = null;
+  if(freq) big.appendChild(grDraw(N, { size: 640, names: true, mode, g, cond: c }));
+  else if(g){ Bld = grBuild(N, g, mode, 640); big.appendChild(Bld.svg); }
+  const side = $("#grSide"); side.innerHTML = "";
+  const panel = (t1, sub, svg) => { const el = document.createElement("div"); el.style.cssText = "background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:6px";
+    el.innerHTML = `<div class="tc" style="font-weight:500;font-size:12.5px">${esc(t1)}</div><div class="tn" style="font-size:11.5px;color:var(--ink-2)">${esc(sub)}</div>`; el.appendChild(svg); side.appendChild(el); };
+  if(freq){ if(hasRef) panel("Reference graph", `${N.reference.edges.length} edges`, grDraw(N, { size: 520, names: true, mode: "reference" })); }
+  let avg = null;
+  if(mode === "ref"){ avg = grDraw(N, { size: 520, names: true, mode: "freq", cond: c, refColour: true }); panel("All graphs of the condition against the reference", `${st.g} graphs`, avg); }
+  else if(!freq){ avg = grDraw(N, { size: 520, names: true, mode: "freq", cond: c }); panel("All graphs of the condition", `${st.g} graphs`, avg); }
+  $("#grFoot").textContent = `In every drawing of a node set, the nodes are placed clockwise from the top in the order in which the prompt listed them.` + (P.ns.endsWith("80") ? " ¬S denotes the negation of proposition S." : "")
+    + (freq ? ` Each edge that occurs in at least one graph is drawn once, with width and opacity growing with the share of graphs that contain it.${signed ? " Its colour gives the sign of its summed strength, and a node's fill gives its mean stance over the graphs in which it has one." : ""}`
+      : ` The second drawing combines all graphs of the condition, with edge width and opacity growing with the share of graphs that contain the edge${mode === "ref" ? ", coloured as in the first" : ""}. Play adds the edges in the order of the reply; the edges added so far are highlighted in yellow in the second drawing.`);
+  $("#grTable").innerHTML = `<div class="tablewrap" style="margin-top:14px"><table class="table"><thead><tr><th>Condition</th><th class="n">Graphs</th><th class="n">Edges, mean ± sd</th><th class="n">Isolated nodes, mean</th><th class="n">Mean pairwise Jaccard index</th>${signed ? `<th class="n">Share of negative edges</th><th class="n">Mean absolute strength</th><th class="n">Share without a stance</th><th class="n">Mean absolute stance</th>` : ""}${hasRef ? `<th class="n">Edges in the reference, mean</th><th class="n">Share of edges in the reference, mean</th><th class="n">Share of reference edges present, mean</th>` : ""}</tr></thead><tbody>
+    ${C.map((cc, a) => { const s = N._stats[a]; return `<tr><td style="white-space:nowrap">${condCell(cc)}</td><td class="n mono">${s.g}</td><td class="n mono">${s.m.toFixed(1)} ± ${s.sd.toFixed(1)}</td><td class="n mono">${s.iso.toFixed(1)}</td><td class="n mono">${s.jac.toFixed(2)}</td>${signed ? `<td class="n mono">${(100 * s.neg).toFixed(0)}%</td><td class="n mono">${s.absw.toFixed(2)}</td><td class="n mono">${(100 * s.nul).toFixed(0)}%</td><td class="n mono">${s.st.toFixed(1)}</td>` : ""}${hasRef ? `<td class="n mono">${s.ok.toFixed(1)}</td><td class="n mono">${s.prec.toFixed(3)}</td><td class="n mono">${s.rec.toFixed(3)}</td>` : ""}</tr>`; }).join("")}
+    </tbody></table></div><p class="caption" style="margin-top:-8px">The Jaccard index of two graphs is the number of edges they share divided by the number of edges in either; the table gives its mean over all pairs of graphs of a condition.${signed ? " The share of negative edges and the mean absolute strength are taken over all edges of the condition's graphs. The share without a stance is taken over all propositions of its graphs, and the mean absolute stance over those with a stance." : ""}${hasRef ? ` The two shares are, for each graph, the share of its edges that are in the reference graph and the share of the ${N.reference.edges.length} reference edges that it contains.` : ""}</p>`;
+  $$("[data-grv]", box).forEach(b => b.addEventListener("click", () => { GR.view[d] = b.dataset.grv; redraw(); }));
+  $$("[data-grc]", box).forEach(b => b.addEventListener("click", () => { GR.cond = +b.dataset.grc; redraw(); }));
+  $$("[data-grg]", box).forEach(b => b.addEventListener("click", () => { GR.g = (GR.g + +b.dataset.grg + NG) % NG; redraw(); }));
+  if(!Bld) return;
+  const n = N.nodes.length, m = g.e.length, keys = g.e.map(([u, v]) => grKey(n, u, v)), HL = avg ? grHL(avg) : null, Tset = N.reference ? new Set(N.reference.edges.map(([u, v]) => grKey(n, u, v))) : null;
+  N._ser = N._ser || {}; const serOf = (ci, gi) => N._ser[ci + ":" + gi] || (N._ser[ci + ":" + gi] = grSeries(N, C[ci].graphs[gi]));
+  const S = serOf(GR.cond, GR.g), LBL = Object.fromEntries(grStatList(N)), lab = x => N.nodes[x].label;
+  if(!LBL[GR.stat]) GR.stat = "tri";
+  const meanOf = k => { const all = c.graphs.map((_, gi) => serOf(GR.cond, gi)[k]), L = Math.max(...all.map(a => a.length)), out = [];
+    for(let t = 0; t < L; t++){ let s = 0, q = 0; all.forEach(a => { if(t < a.length && a[t] != null && Number.isFinite(a[t])){ s += a[t]; q++; } }); out.push(q ? s / q : null); } return out.slice(0, Math.max(m + 1, 1)); };
+  let chart = null;
+  const drawChart = () => { chart = grChart($("#grStat"), S[GR.stat], GR.showMean ? meanOf(GR.stat) : null, LBL[GR.stat], MODEL_COL(c.model), t => { stop(); setT(t); });
+    $("#grStatDesc").textContent = `${LBL[GR.stat]}, ${condName(c)}, graph ${GR.g + 1}`;
+    $("#grStatFoot").textContent = ({ trans: "Transitivity is three times the number of triangles divided by the number of connected triples.", comp: "Isolated nodes count as components.", bal: "A triangle is balanced when the product of its three signs is positive.", refprec: "The share of the edges added so far that are in the reference graph.", refrec: `The share of the ${Tset ? Tset.size : 0} reference edges added so far.` }[GR.stat] || "")
+      + (GR.showMean ? ` The condition mean after t edges is the mean over those of the condition's ${c.graphs.length} graphs that have at least t edges.` : "") + (g.o > 0 ? ` The last ${g.o} edge${g.o === 1 ? " was" : "s were"} not found in the reply text and ${g.o === 1 ? "is" : "are"} placed at the end.` : g.o < 0 ? " The reply text of this graph was not available, so its edges are in the order of their node indices." : ""); chart.setT(Bld.t); };
+  const setT = (t, live) => { Bld.setT(t, live); t = Bld.t; if(HL) HL.set(keys.slice(0, t)); $("#grT").value = t; $("#grTl").textContent = `${t} of ${m} edges`;
+    if(t > 0){ const [u, v] = g.e[t - 1], w = g.w ? g.w[t - 1] : null, inR = Tset ? Tset.has(keys[t - 1]) : null;
+      $("#grEdgeNow").textContent = `Edge ${t}: ${lab(u)} – ${lab(v)}${w != null ? `, strength ${w > 0 ? "+" : ""}${w}` : ""}${inR == null ? "" : inR ? ", in the reference" : ", not in the reference"}`; }
+    else $("#grEdgeNow").textContent = "No edges";
+    if(chart) chart.setT(t); };
+  const stop = () => { if(GR.timer){ clearInterval(GR.timer); GR.timer = null; } const b = $("#grPlayBtn"); if(b) b.textContent = "▶ Play"; };
+  const start = () => { if(Bld.t >= m) setT(0); $("#grPlayBtn").textContent = "❚❚ Pause";
+    GR.timer = setInterval(() => { if(!document.body.contains(Bld.svg) || Bld.t >= m){ stop(); if(Bld.t >= m && document.body.contains(Bld.svg)) setT(m); return; } setT(Bld.t + 1, true); }, 1000 / GR.speed); };
+  $("#grT").max = m; setT(m); drawChart();
+  $$("[data-gp]", box).forEach(b => b.addEventListener("click", () => { const a = b.dataset.gp;
+    if(a === "play") return GR.timer ? stop() : start(); stop(); setT(a === "0" ? 0 : a === "end" ? m : Bld.t + +a, a !== "end" && a !== "0"); }));
+  $("#grT").addEventListener("input", e => { stop(); setT(+e.target.value, true); });
+  $("#grSpeed").addEventListener("change", e => { GR.speed = +e.target.value; if(GR.timer){ stop(); start(); } });
+  $$("[data-gst]", box).forEach(b => b.addEventListener("click", () => { GR.stat = b.dataset.gst; $$("[data-gst]", box).forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawChart(); }));
+  $("#grMean").addEventListener("change", e => { GR.showMean = e.target.checked; drawChart(); });
+}
+
+</script>
+<script>
+/* ------------------------------------------------------------------ Distances and Compare
+   Both read one precomputed file per node set (and, for propositions, per graph type): every method on the same graphs,
+   n_per graphs drawn from each condition, MMD²ᵤ (kernels) or the energy statistic Eᵤ (distances) for every pair of
+   conditions with a permutation p-value, and classical scaling of MMD²_b or E_v for the maps. Drawings as in the lab's
+   Distances and Compare tabs (gtst_lab/template.html: renderDist, renderCompare, drawClusters). */
+const NAME_BLIND = ["rw_plus", "rw_norm", "gntk"];   // given node identities but shown to ignore them
+const FEAT_KIND = { rw_plus_f: "node and edge features", rw_lab_f: "node and edge features", nspd_f: "node and edge features",
+  rw_edge_f: "edge features", eh_f: "edge features" };
+const FEAT_ID = new Set(["rw_lab_f", "wwl_f", "dk_f", "wl_f", "vh_f", "sp_f", "nspd_f"]);   // feature kernels whose labels include the node's identity
+const FAMILY = x => x.labels === "features" ? "Kernels on " + (FEAT_KIND[x.id] || "node features")
+  : x.family === "kernel" ? (x.labels === "name" && !NAME_BLIND.includes(x.id) ? "Kernels using node identity" : "Kernels not using node identity")
+  : (x.correspondence === "known" ? "Distances using node identity" : "Distances not using node identity");
+const FAM_ORDER = ["Kernels on node and edge features", "Kernels on node features", "Kernels on edge features", "Kernels using node identity",
+  "Kernels not using node identity", "Distances using node identity", "Distances not using node identity"];
+const USES_ID = x => x.labels === "features" ? FEAT_ID.has(x.id) : ["Kernels using node identity", "Distances using node identity"].includes(FAMILY(x));
+/* one sentence per method, written for the site from each method's implementation (kernels/compare/methods.py,
+   methods_extra.py, graphlets.py; GTST and GraKeL as called by compare.py and site/build/compute.py) */
+const METHOD_DESC = {
+  rw_plus: "Random-walk kernel computed from the six leading eigenpairs of each adjacency matrix; it counts common walks of all lengths with discount 0.001 and does not use node identity.",
+  rw_norm: "Normalised random-walk kernel computed from the six leading eigenpairs of each adjacency matrix; it does not use node identity.",
+  rw_lab: "Random-walk kernel with node labels as implemented in GTST, which matches two walks when their first nodes have the same identity and their last nodes have the same identity.",
+  gntk: "Graph neural tangent kernel, the neural tangent kernel of a graph neural network in the infinite-width limit, with the one-hot degree as input feature; it does not use node identity.",
+  wwl_name: "Wasserstein Weisfeiler–Lehman kernel exp(−λd), where d is the Wasserstein distance between the graphs' Weisfeiler–Lehman node embeddings, starting from node identities.",
+  wwl_deg: "Wasserstein Weisfeiler–Lehman kernel starting from node degrees; it does not use node identity.",
+  dk: "Deep graph kernel on the frequencies of Weisfeiler–Lehman labels starting from node identities, with no similarity assumed between different labels.",
+  wl_name: "Weisfeiler–Lehman subtree kernel, the inner product of the counts of Weisfeiler–Lehman labels at iterations 0, 1 and 2, starting from node identities.",
+  wl_deg: "Weisfeiler–Lehman subtree kernel with iterations 0, 1 and 2, starting from node degrees.",
+  vh_deg: "Vertex histogram kernel on node degrees, the inner product of the two degree histograms.",
+  sp_name: "Shortest-path kernel with node identities as labels; it counts the pairs of nodes that are at the same shortest-path distance in both graphs.",
+  sp_deg: "Shortest-path kernel with node degrees as labels.",
+  pm_name: "Pyramid match kernel on spectral embeddings of the nodes, with each node matched only to the node of the same identity.",
+  prop_name: "Propagation kernel, which diffuses node identities along the edges and compares the resulting label distributions after hashing them by a random projection with a fixed seed.",
+  graphlet3: "Graphlet kernel on three-node induced subgraphs, the inner product of the frequencies of their four isomorphism classes, counted exactly.",
+  graphlet4: "Graphlet kernel on four-node induced subgraphs, the inner product of the frequencies of their eleven isomorphism classes, counted exactly.",
+  hamming: "Number of node pairs joined by an edge in exactly one of the two graphs, counted in both orders, with nodes matched by identity.",
+  jaccard: "One minus the Jaccard index of the two edge sets, with nodes matched by identity.",
+  deltacon: "DeltaCon, the Euclidean distance between the entrywise square roots of the affinity matrices that fast belief propagation gives for the two graphs, with nodes matched by identity.",
+  euc: "Square root of the number of differing entries of the two adjacency matrices, with nodes matched by identity.",
+  resist: "Resistance perturbation distance, the sum of the absolute differences between the two effective-resistance matrices, with each resistance r replaced by r/(1 + r), resistance 1 between components, and nodes matched by identity.",
+  got_w2: "Graph optimal transport distance, the 2-Wasserstein distance between the Gaussian distributions whose covariances are the pseudo-inverses of the two Laplacians, with nodes matched by identity.",
+  cut: "Cut distance, the largest difference over subsets S of nodes between the numbers of edges joining S to its complement in the two graphs, divided by the squared number of nodes. A genetic algorithm searches the subsets, so the value is a lower bound.",
+  spec_adj: "Euclidean distance between the complete sorted adjacency spectra.",
+  spec_lap: "Euclidean distance between the complete sorted Laplacian spectra.",
+  spec_nlap: "Euclidean distance between the complete sorted normalised-Laplacian spectra.",
+  netlsd: "NetLSD, the Euclidean distance between the heat-trace signatures of the two normalised Laplacians at 250 time points.",
+  portrait: "Portrait divergence, the Jensen–Shannon divergence between the two network portraits, the matrices B(ℓ, k) of the number of nodes with k nodes at distance ℓ.",
+  ged_upper: "Upper bound on the graph edit distance without node correspondence, given by the edit distance under a matching of the nodes by degree.",
+  ged_lower: "Lower bound on the graph edit distance without node correspondence, computed from the sorted degree sequences.",
+  netsimile: "NetSimile, the Canberra distance between signature vectors that summarise seven local node features by five statistics each.",
+  cc_diff: "Absolute difference of the average local clustering coefficients.",
+  diam_diff: "Absolute difference of the diameters of the largest connected components.",
+  mrf: "Mesoscopic response functions, which describe community structure as a function of the resolution parameter, compared after a principal-component weighting fitted to all graphs of the comparison.",
+  rgfd: "Relative graphlet frequency distance over the 29 connected graphlets of three to five nodes.",
+  gdda: "One minus the graphlet degree distribution agreement over the 73 node orbits of graphlets of two to five nodes.",
+  grafene: "GRAFENE, one minus the cosine similarity of the principal-component scores of the graphlet shares, with the components fitted to all graphs of the comparison.",
+  rw_plus_f: "Random-walk kernel on the weighted adjacency matrix of signed strengths, with each node's stance as the start and stop weight of walks.",
+  rw_edge_f: "Random-walk kernel with edge labels, the sum of a walk kernel on the positive edges and a walk kernel on the negative edges.",
+  rw_lab_f: "Random-walk kernel on the weighted adjacency matrix of signed strengths, matching walks whose first nodes and last nodes have the same identity and stance class.",
+  gntk_f: "Graph neural tangent kernel with the stance attribute as each node's input feature.",
+  wwl_f: "Wasserstein Weisfeiler–Lehman kernel starting from each proposition's identity and stance class.",
+  dk_f: "Deep graph kernel on Weisfeiler–Lehman labels starting from identity and stance class.",
+  wl_f: "Weisfeiler–Lehman subtree kernel with iterations 0, 1 and 2, starting from identity and stance class.",
+  vh_f: "Vertex histogram kernel on identity and stance class, which counts the propositions with the same stance class in both graphs.",
+  sp_f: "Shortest-path kernel with identity and stance class as the labels of the end points.",
+  eh_f: "Edge histogram kernel, the inner product of the numbers of positive and negative edges.",
+  nspd_f: "Neighbourhood subgraph pairwise distance kernel, which compares pairs of neighbourhoods of radius up to two using identity and stance class as node labels and the sign as edge label.",
+  gh_f: "GraphHopper kernel, which compares shortest paths through the stance attributes of the nodes they pass, with a linear kernel between attributes.",
+  propattr_f: "Propagation kernel for continuous attributes, which diffuses the stance attributes along the edges and compares them by locality-sensitive hashing with a fixed seed.",
+  spattr_f: "Shortest-path kernel that compares the stance attributes of the end points.",
+  mlg_f: "Multiscale Laplacian graph kernel with the stance attributes as base node features.",
+};
+const mName = x => x.name.replace(/\bnames\b/g, "node identity").replace(/\bnode ids\b/g, "node identity").replace(/\bids\b/g, "identity").replace(/\bstances\b/g, "stance").replace(/\blink signs\b/g, "edge signs");
+const mWhat = (x, d) => { const key = x.id.replace(/_k\d+$/, ""), k = /_k(\d+)$/.exec(x.id);
+  if(k) return `Euclidean distance between the vectors of the ${k[1]} ${x.id.startsWith("spec_adj") ? "largest eigenvalues of the adjacency matrices" : x.id.startsWith("spec_lap") ? "smallest eigenvalues of the Laplacians" : "smallest eigenvalues of the normalised Laplacians"}.`;
+  if(/^gcd\d+$/.test(x.id)) return `Graphlet correlation distance, the Euclidean distance between the Spearman correlation matrices of ${x.id.slice(3)} node-orbit counts.`;
+  if(/^netdis\d$/.test(x.id)) return `NetDis on graphlets of ${x.id.slice(6)} nodes in two-step ego-networks, with expected counts taken from the Game of Thrones reference graph.`;
+  if(METHOD_DESC[key]) return METHOD_DESC[key];
+  return x.correspondence === "known" ? "Compares the graphs with nodes matched by identity." : "Compares the graphs without a matching of their nodes."; };
+const RHO = t => { const c = t >= 0 ? [31, 119, 180] : [46, 140, 85], a = Math.min(1, Math.abs(t)) * 0.75; return `rgb(${[0, 1, 2].map(i => Math.round(255 + (c[i] - 255) * a)).join(",")})`; };
+const orderOf = Ms => FAM_ORDER.flatMap(f => Ms.map((x, i) => [x, i]).filter(([x]) => FAMILY(x) === f).map(([, i]) => i));
+const avail = (ns, mode) => SITE.compare.includes(ns + "__" + mode);
+
+/* ------------------------------------------------------------------ one method: matrix, map and tables */
+function methodBlock(box, R, x, d, show, onShow){
+  const C = R.conds, m = C.length, a = 0.05, kern = x.family === "kernel";
+  const P = {}; Object.entries(x.pairs).forEach(([k, p]) => { const [i, j] = k.split(",").map(Number); P[i + "," + j] = p; P[j + "," + i] = p; });
+  const keys = Object.keys(x.pairs), val = p => Math.sqrt(Math.max(0, show === "u" ? p.u : p.v));
+  const vals = keys.map(k => val(x.pairs[k])), vmax = Math.max(...vals, 1e-12), rej = keys.filter(k => x.pairs[k].p < a).length;
+  const SYM = kern ? (show === "u" ? "√MMD²ᵤ" : "√MMD²_b") : (show === "u" ? "√Eᵤ" : "√E_v");
+  const dg = x.diag || {};
+  const ok = kern ? dg.min_eig >= -1e-6 * Math.max(1, Math.abs(dg.max_eig)) : dg.neg_type_min_eig >= -1e-6 * Math.max(1, Math.abs(dg.neg_type_max_eig));
+  const pair = (i, j) => `${condCell(C[i])} – ${condCell(C[j])}`;
+  box.innerHTML = `<p class="sline" style="margin:4px 0 8px;max-width:96ch">For ${rej} of the ${keys.length} pairs of conditions, p &lt; 0.05 in a permutation test of ${kern ? "MMD²ᵤ" : "the energy statistic Eᵤ"} with ${R.B} permutations, without correction for multiple comparisons. Values are not comparable across methods.</p>
+    <div class="facts"><span>${kern ? "positive semi-definite kernel matrix" : "negative type on these graphs"}<b>${ok ? "yes" : "no"}</b></span></div>
+    <div class="pick" style="margin-top:10px"><span class="lab">Statistic</span><div class="val"><div class="chips">
+      <button class="chip" type="button" data-show="u" aria-pressed="${show === "u"}">${kern ? "√MMD²ᵤ, unbiased" : "√Eᵤ, U-statistic"}</button>
+      <button class="chip" type="button" data-show="v" aria-pressed="${show === "v"}">${kern ? "√MMD²_b, biased" : "√E_v, V-statistic"}</button></div>
+      <div class="kdesc">${show === "u" ? (kern ? "MMD²ᵤ is the unbiased estimate of the squared maximum mean discrepancy between the two conditions. It can be negative, in which case its square root is shown as 0." : "Eᵤ = 2·mean d(a, b) − mean d(a, a′) − mean d(b, b′), where the within-condition means are taken over pairs of distinct graphs. Where it is negative, its square root is shown as 0.")
+        : (kern ? "MMD²_b is the squared distance between the two samples' empirical mean embeddings. It is non-negative and on average exceeds the squared discrepancy by an amount that grows with the spread within each condition and falls with the number of graphs." : "E_v is the same statistic with each graph's distance to itself included in the within-condition means.")}</div></div></div>
+    <div class="figure mfig" style="margin-top:12px"><div class="figure-head"><span class="name">Matrix of the conditions</span><span class="desc">${SYM}, ${esc(mName(x))}</span></div><div class="fbody"><div class="mwrap" data-mat></div></div>
+      <div class="figure-foot"><p class="caption">Darker cells mark pairs of conditions with a larger value. The p-value is printed below the value when p ≥ 0.05.</p></div></div>
+    <div class="figure dmap" style="margin-top:14px"><div class="figure-head"><span class="name">Map of the conditions</span><span class="desc">classical multidimensional scaling</span></div>
+      <div class="fbody"><div data-map></div><div class="numbers"><div class="row"><span class="lbl">axis 1</span><b>${(100 * x.explained[0]).toFixed(0)}%</b></div><div class="row"><span class="lbl">axis 2</span><b>${(100 * (x.explained[1] || 0)).toFixed(0)}%</b></div>
+        <div class="def" style="margin-top:6px">share of the sum of the positive eigenvalues</div>
+        <div class="key" style="display:grid;gap:4px;margin-top:10px">${[...new Set(C.map(c => c.model))].map(mo => `<span><i class="dot" style="color:${MODEL_COL(mo)}"></i>${esc(MODEL_FULL(mo))}</span>`).join("")}</div></div></div>
+      <div class="figure-foot"><p class="caption">The conditions are placed by classical multidimensional scaling with ${kern ? "√MMD²_b" : "√E_v"} as the distance between them. Lines join the settings of a model in increasing order of temperature or effort.</p></div></div>
+    <h3 class="sh2" style="font-size:20px">Pairs of conditions</h3>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Pair</th><th class="n">${SYM}</th><th class="n">${kern ? "MMD²ᵤ" : "Eᵤ"}</th><th class="n">p</th><th class="n">p, add-one</th></tr></thead><tbody>
+      ${[...keys].sort((k1, k2) => val(x.pairs[k2]) - val(x.pairs[k1])).map(k => { const [i, j] = k.split(",").map(Number), p = x.pairs[k];
+        return `<tr><td>${pair(i, j)}</td><td class="n mono">${num(val(p))}</td><td class="n mono">${num(p.u)}</td><td class="n mono">${pfmt(p.p)}</td><td class="n mono">${num(p.p1, 3)}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <p class="caption" style="margin-top:-8px">p is the share of the ${R.B} permutations whose statistic is at least the observed one. The add-one p is (1 + their number) / (1 + ${R.B}).</p>
+    <h3 class="sh2" style="font-size:20px">Conditions</h3>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Condition</th><th class="n">Graphs used</th><th class="n">Edges, mean ± sd</th>${C[0].negative_mean != null ? `<th class="n">Negative edges, mean</th><th class="n">Propositions with a stance, mean</th>` : ""}</tr></thead><tbody>
+      ${C.map(c => `<tr><td><i class="sdot" style="display:inline-block;width:8px;height:8px;margin-right:6px;background:${MODEL_COL(c.model)}"></i>${esc(MODEL_FULL(c.model))}, ${esc(c.kind)} ${esc(c.setting)}</td><td class="n mono">${c.n}${c.R ? ` of ${c.R}` : ""}</td><td class="n mono">${num(c.edges_mean, 3)}${Number.isFinite(c.edges_sd) ? ` ± ${num(c.edges_sd, 2)}` : ""}</td>${c.negative_mean != null ? `<td class="n mono">${num(c.negative_mean, 3)}</td><td class="n mono">${num(c.stances_given_mean, 3)}</td>` : ""}</tr>`).join("")}
+    </tbody></table></div>`;
+  $$("[data-show]", box).forEach(b => b.addEventListener("click", () => onShow(b.dataset.show)));
+  // the matrix
+  const cell = 58, lw = Math.max(132, Math.ceil(7 * Math.max(...C.map(c => condName(c).length)) + 24)), top = Math.max(118, Math.ceil(5.4 * Math.max(...C.map(c => condName(c).length)) + 20)), W = lw + m * cell + 96, H = top + m * cell + 6;
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", style: `width:100%;max-width:${W}px;min-width:${Math.min(W, 640)}px` });
+  const cf = v => v === 0 ? "0" : (+v.toPrecision(2)).toString();
+  C.forEach((c, i) => {
+    const tl = sv("text", { x: lw - 8, y: top + i * cell + cell / 2 + 4, "text-anchor": "end", style: "fill:#000;font-size:12.5px" }, svg); tl.textContent = condName(c);
+    sv("circle", { cx: 8, cy: top + i * cell + cell / 2, r: 4, fill: MODEL_COL(c.model) }, svg);
+    const xx = lw + i * cell + cell / 2, tt = sv("text", { x: xx, y: top - 8, transform: `rotate(-50 ${xx} ${top - 8})`, "text-anchor": "start", style: "fill:#000;font-size:12.5px" }, svg); tt.textContent = condName(c);
+  });
+  for(let i = 0; i < m; i++) for(let j = 0; j < m; j++){
+    const xx = lw + j * cell, y = top + i * cell;
+    if(i === j){ sv("rect", { x: xx + 1, y: y + 1, width: cell - 2, height: cell - 2, fill: "#f4f2ee" }, svg); continue; }
+    const p = P[i + "," + j], v = val(p), tt = v / vmax, ns = p.p >= a;
+    sv("rect", { x: xx + 1, y: y + 1, width: cell - 2, height: cell - 2, fill: mix(tt), rx: 2 }, svg);
+    const ink = tt > 0.62 ? "#fff" : ns ? "#70695c" : "#000";
+    const t1 = sv("text", { x: xx + cell / 2, y: y + cell / 2 + (ns ? 0 : 4), "text-anchor": "middle", style: `fill:${ink};font-size:12px` }, svg); t1.textContent = cf(v);
+    if(ns){ const t2 = sv("text", { x: xx + cell / 2, y: y + cell / 2 + 15, "text-anchor": "middle", style: `fill:${ink};font-size:10.5px` }, svg); t2.textContent = "p " + pfmt(p.p); }
+    const hit = sv("rect", { x: xx, y, width: cell, height: cell, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", ev => tip(ev, `<b>${esc(condName(C[i]))} – ${esc(condName(C[j]))}</b><br>${kern ? "√MMD²ᵤ" : "√Eᵤ"} ${num(Math.sqrt(Math.max(0, p.u)))}, ${kern ? "√MMD²_b" : "√E_v"} ${num(Math.sqrt(Math.max(0, p.v)))}<br>p ${pfmt(p.p)}, from ${C[i].n} and ${C[j].n} graphs`));
+    hit.addEventListener("mouseleave", ev => tip(ev, null));
+  }
+  for(let i = 1; i < m; i++) if(C[i].model !== C[i - 1].model){
+    sv("line", { x1: lw, x2: lw + m * cell, y1: top + i * cell, y2: top + i * cell, stroke: "#000", "stroke-width": 1.2 }, svg);
+    sv("line", { y1: top, y2: top + m * cell, x1: lw + i * cell, x2: lw + i * cell, stroke: "#000", "stroke-width": 1.2 }, svg);
+  }
+  $("[data-mat]", box).appendChild(svg);
+  // the map
+  const XY = x.coords, xs = XY.map(q => q[0]), ys = XY.map(q => q[1] || 0);
+  const MW = 560, MH = 420, pad = 54, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((MW - 2 * pad) / ((x1 - x0) || 1), (MH - 2 * pad) / ((y1 - y0) || 1));
+  const X = q => MW / 2 + (q - (x0 + x1) / 2) * sc, Y = q => MH / 2 - (q - (y0 + y1) / 2) * sc;
+  const ms = sv("svg", { viewBox: `0 0 ${MW} ${MH}`, role: "img" });
+  [...new Set(C.map(c => c.model))].forEach(mo => { const idx = C.map((c, i) => i).filter(i => C[i].model === mo);
+    if(idx.length > 1) sv("polyline", { points: idx.map(i => `${X(xs[i])},${Y(ys[i])}`).join(" "), fill: "none", stroke: MODEL_COL(mo), "stroke-width": 2, "stroke-opacity": 0.6 }, ms); });
+  const placed = [];
+  C.forEach((c, i) => {
+    const g = sv("g", {}, ms), px = X(xs[i]), py = Y(ys[i]);
+    sv("circle", { cx: px, cy: py, r: 6, fill: MODEL_COL(c.model), stroke: "#fff", "stroke-width": 2 }, g);
+    const label = (c.kind === "temperature" ? "T " : "") + c.setting + (C.filter(q => q.model !== c.model).some(q => Math.hypot(X(xs[C.indexOf(q)]) - px, Y(ys[C.indexOf(q)]) - py) < 30) ? " " + shortModel(c.model) : "");
+    const w = 6.6 * label.length + 4, h = 14;
+    let lx = px + 9, ly = py - 8, tries = 0;
+    const hits = (qx, qy) => placed.some(b => qx < b.x + b.w && qx + w > b.x && qy - h < b.y && qy > b.y - b.h) || C.some((q, k) => Math.hypot(X(xs[k]) - (qx + 4), Y(ys[k]) - (qy - 4)) < 7);
+    while(hits(lx, ly) && tries < 14){ tries++; ly = py - 8 + 13 * Math.ceil(tries / 2) * (tries % 2 ? 1 : -1); }
+    placed.push({ x: lx, y: ly, w, h });
+    if(tries) sv("line", { x1: px, y1: py, x2: lx - 2, y2: ly - 4, stroke: "#999", "stroke-width": 0.8 }, g);
+    const t = sv("text", { x: lx, y: ly, style: "fill:#000;font-size:12px" }, g); t.textContent = label;
+    g.addEventListener("mousemove", ev => tip(ev, `<b>${esc(MODEL_FULL(c.model))}</b>, ${esc(c.kind)} ${esc(c.setting)}<br>${c.n} graphs with ${num(c.edges_mean, 3)} edges on average`));
+    g.addEventListener("mouseleave", ev => tip(ev, null));
+  });
+  $("[data-map]", box).appendChild(ms);
+}
+
+/* ------------------------------------------------------------------ Distances */
+const DIST = { mid: {}, show: "u" };
+function methodSelect(Ms, cur){
+  const order = orderOf(Ms);
+  return `<select class="field" id="dsel" aria-label="Method">${FAM_ORDER.filter(f => order.some(i => FAMILY(Ms[i]) === f)).map(f => `<optgroup label="${esc(f)}">${order.filter(i => FAMILY(Ms[i]) === f).map(i => `<option value="${esc(Ms[i].id)}"${Ms[i].id === cur ? " selected" : ""}>${esc(mName(Ms[i]))}</option>`).join("")}</optgroup>`).join("")}</select>`;
+}
+async function renderDistances(box, d){
+  const redraw = () => renderDistances(box, d), P = PICK[d];
+  const only = SITE.registry.datasets.flatMap(x => x.nodesets).map(x => x.id).filter(ns => avail(ns, "simple") || avail(ns, "features"));
+  let head = pickRows(d, { mode: d === "props", only });
+  if(d === "props" && !avail(P.ns, P.mode)) P.mode = avail(P.ns, "features") ? "features" : "simple";
+  if(!avail(P.ns, P.mode)){ box.innerHTML = `<div class="pick">${head}</div><p class="empty">This node set has not been compared.</p>`; bindPick(box, d, redraw); return; }
+  box.innerHTML = `<div class="pick">${head}</div><p class="empty">Loading…</p>`;
+  const R = await cmpData(P.ns, P.mode), Ms = R.methods, key = P.ns + "__" + P.mode;
+  const def = Ms.find(x => x.id === (P.mode === "features" ? "wl_f" : "wl_name")) || Ms[0];
+  if(!Ms.some(x => x.id === DIST.mid[key])) DIST.mid[key] = def.id;
+  const x = Ms.find(y => y.id === DIST.mid[key]);
+  box.innerHTML = `<div class="pick" style="margin:0 0 8px">${head}
+      <span class="lab">Method</span><div class="val">${methodSelect(Ms, x.id)}<div class="kdesc">${esc(mWhat(x, d))}</div></div></div>
+    ${P.mode === "features" ? `<p class="note">In these graphs a proposition carries the model's stance when one was given, and an edge carries its signed strength. Only methods whose implementation reads node or edge features are listed. The node attribute is the vector [stance/10, 1, 1], or [0, 0, 1] for a proposition without a stance. The categorical node label combines the proposition's identifier with its stance class, which is the sign of the stance (positive, negative or zero) or none. The edge weight is the strength divided by 3, and the edge label is its sign.</p>`
+      : d === "props" ? `<p class="note">Simple graphs keep the edges and drop the stances and signed strengths.</p>` : ""}
+    <div class="facts" style="margin:6px 0 4px"><span>conditions<b>${R.conds.length}</b></span><span>pairs of conditions<b>${R.conds.length * (R.conds.length - 1) / 2}</b></span><span>graphs used per condition<b>${R.n_per}</b></span><span>permutations per pair<b>${R.B}</b></span><span>methods<b>${Ms.length}</b></span></div>
+    ${d === "got" && P.ns === "got_n50" ? `<p class="caption" style="margin:4px 0 0">Claude Opus 5.5 is not included in this comparison.</p>` : ""}
+    <div id="dres" style="margin-top:12px"></div>`;
+  bindPick(box, d, redraw);
+  $("#dsel").addEventListener("change", e => { DIST.mid[key] = e.target.value; redraw(); });
+  methodBlock($("#dres"), R, x, d, DIST.show, s => { DIST.show = s; redraw(); });
+}
+
+/* ------------------------------------------------------------------ Compare */
+const CMP = { open: new Set(), rowsOn: { self: true, er_m: true, er_p: true, sbm: true, sbm_rand: true }, big: null };
+async function renderCompare(box, d){
+  const redraw = () => renderCompare(box, d), P = PICK[d];
+  const only = SITE.registry.datasets.flatMap(x => x.nodesets).map(x => x.id).filter(ns => avail(ns, "simple") || avail(ns, "features"));
+  const head = pickRows(d, { mode: d === "props", only });
+  if(d === "props" && !avail(P.ns, P.mode)) P.mode = avail(P.ns, "features") ? "features" : "simple";
+  if(!avail(P.ns, P.mode)){ box.innerHTML = `<div class="pick">${head}</div><p class="empty">This node set has not been compared.</p>`; bindPick(box, d, redraw); return; }
+  box.innerHTML = `<div class="pick">${head}</div><p class="empty">Loading…</p>`;
+  const R = await cmpData(P.ns, P.mode), C = R.conds, Ms = R.methods, m = C.length, keys = R.agreement.pairs;
+  const order = orderOf(Ms), noun = DS[d].nouns;
+  const rej = x => keys.filter(k => x.pairs[k].p < 0.05).length;
+  const kp = keys.map(k => k.split(",").map(Number)), dE = kp.map(([a, b]) => Math.abs(C[a].edges_mean - C[b].edges_mean));
+  const rankv = v => { const o = [...v.keys()].sort((a, b) => v[a] - v[b]), r = new Array(v.length); let i = 0;
+    while(i < o.length){ let j = i; while(j + 1 < o.length && v[o[j + 1]] === v[o[i]]) j++; for(let t = i; t <= j; t++) r[o[t]] = (i + j) / 2; i = j + 1; } return r; };
+  const spear = (a, b) => { const ra = rankv(a), rb = rankv(b), mu = (a.length - 1) / 2; let s = 0, sa = 0, sb = 0;
+    for(let i = 0; i < a.length; i++){ s += (ra[i] - mu) * (rb[i] - mu); sa += (ra[i] - mu) ** 2; sb += (rb[i] - mu) ** 2; } return sa && sb ? s / Math.sqrt(sa * sb) : NaN; };
+  const edgeRho = x => spear(keys.map(k => x.pairs[k].u), dE);
+  const dI = C[0].isolated_mean == null ? null : kp.map(([a, b]) => Math.abs(C[a].isolated_mean - C[b].isolated_mean));
+  const isoRho = x => dI ? num(spear(keys.map(k => x.pairs[k].u), dI), 2) : "–";
+  const apart = x => { const w = [], b = []; kp.forEach(([p, q], j) => (C[p].model === C[q].model ? w : b).push(Math.sqrt(Math.max(x.pairs[keys[j]].u, 0))));
+    const mean = a => a.reduce((s, v) => s + v, 0) / a.length; return w.length && b.length ? mean(b) / mean(w) : NaN; };
+  const hasSelf = Ms.every(x => x.self), hasNull = !!R.nulls && Ms.every(x => x.null), NT = hasNull ? R.nulls.types : [];
+  const clusters = d === "got" && P.ns === "got_n50" && hasNull;
+  const sec = (id, t1, desc, inner) => `<details class="sec" data-sec="${id}"${CMP.open.has(id) ? " open" : ""}><summary><span class="st">${t1}</span><span class="sd">${desc}</span></summary><div class="secbody">${inner}</div></details>`;
+  const nRows = keys.length + (hasSelf ? m : 0) + NT.length * m;
+  let h = `<div class="pick" style="margin:0 0 8px">${head}</div>
+    ${P.mode === "features" && d === "props" ? `<p class="note">Only methods whose implementation reads node or edge features are included. The encodings are given on the Distances page.</p>` : ""}
+    <p class="lead" style="font-size:15px;max-width:96ch;margin:8px 0 6px">All methods are applied to the same ${R.N} graphs, ${R.n_per} sampled at random from each of the ${m} conditions. For each of the ${keys.length} pairs of conditions, a kernel gives MMD²ᵤ and a distance gives the energy statistic Eᵤ, with a permutation p-value from ${R.B} permutations.</p>
+    <div class="facts" style="margin:0 0 12px"><span>conditions<b>${m}</b></span><span>graphs<b>${R.N}</b></span><span>methods<b>${Ms.length}</b></span><span>pairs of conditions<b>${keys.length}</b></span>${(R.failed || []).length ? `<span>methods not computed<b>${R.failed.length}</b></span>` : ""}</div>
+    ${d === "got" && P.ns === "got_n50" ? `<p class="caption" style="margin:0 0 10px">Claude Opus 5.5 is not included in this comparison.</p>` : ""}
+    <div class="secctl"><button class="chip" type="button" data-all="1">Open all</button><button class="chip" type="button" data-all="0">Close all</button></div>`;
+  h += sec("agree", "Agreement between methods", `${Ms.length} × ${Ms.length} rank correlations`,
+    `<p class="caption" style="margin:0 0 8px">Each cell is the Spearman correlation between two methods' values (MMD²ᵤ or Eᵤ) over the ${keys.length} pairs of conditions. Positive correlations are blue and negative ones green, darker for larger absolute values. Lines separate the groups of methods.</p><div class="figure"><div class="fbody" style="grid-template-columns:minmax(0,1fr)"><div class="mwrap" id="cmpRho"></div></div></div>`);
+  h += sec("maps", "Maps of the conditions", `${Ms.length} maps`,
+    `<p class="caption" style="margin:0 0 8px">For each method, the conditions are placed by classical multidimensional scaling with √MMD²_b or √E_v as the distance between them. Lines join the settings of a model in increasing order of temperature or effort.</p>
+     <div class="key" style="margin-bottom:8px">${[...new Set(C.map(c => c.model))].map(mo => `<span><i class="dot" style="color:${MODEL_COL(mo)}"></i>${esc(MODEL_FULL(mo))}</span>`).join("")}</div>
+     <div class="thumbs" id="cmpMaps" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div><div id="cmpBig"></div>`);
+  h += sec("rank", "Ranking of the pairs of conditions", `${nRows} rows, ${Ms.length} methods`,
+    `<p class="caption" style="margin:0 0 8px">Each row is a pair of conditions and each column a method, with the methods that use node identity first. The rows are ordered by their mean rank over the methods, with the pairs placed far apart by most methods at the top. A cell's shade gives the pair's rank within its column, darker for larger values, and a ring marks p ≥ 0.05.${hasSelf ? ` Rows in bold compare ${R.n_per} graphs of a condition with ${R.n_per} further graphs of the same condition. A ring is expected in these rows.` : ""}${hasNull ? ` Rows in italics compare a condition's graphs with random graphs on the same ${DS[d].nouns}. Two kinds are Erdős–Rényi graphs, with the same number of edges as each graph, G(n, m), or with the condition's mean density, G(n, p). The other two are stochastic block models fitted to the clusters of each graph, found by greedy modularity maximisation, with the ${DS[d].nouns} either kept in their clusters or assigned to them at random.` : ""}</p>
+     ${hasSelf || hasNull ? `<div class="pick" style="margin:0 0 8px"><span class="lab">Rows</span><div class="val"><div class="chips"><button class="chip" type="button" disabled aria-pressed="true">Pairs of conditions</button>${hasSelf ? `<button class="chip" type="button" data-rows="self" aria-pressed="${CMP.rowsOn.self}">Condition with itself</button>` : ""}${NT.map(t => `<button class="chip" type="button" data-rows="${t.id}" aria-pressed="${CMP.rowsOn[t.id]}">${esc(t.name)}</button>`).join("")}</div></div></div>` : ""}
+     <div class="key" id="cmpRankKey" style="margin-bottom:8px;row-gap:4px"></div>
+     <div class="figure"><div class="fbody" style="grid-template-columns:minmax(0,1fr)"><div class="mwrap" id="cmpRank"></div></div></div>`);
+  if(clusters) h += sec("clus", "Clusters and the reference graph", "50 and 25 characters",
+    `<p class="caption" style="margin:0 0 8px">All graphs are drawn on one circle. The characters are grouped by the clusters of the reference graph, largest first, and ordered within a cluster as in the prompt; clusters are found by greedy modularity maximisation. In the Clusters view, the clusters of each graph are coloured by a one-to-one matching to the reference clusters that maximises the number of shared characters, and unmatched clusters are grey. The 25-character set shows the replies to the 25-character prompt beside the same models' 50-character replies restricted to those 25 characters.</p><div id="cmpClus"><p class="empty">Loading…</p></div>`);
+  h += sec("table", "Methods", `${Ms.length} methods`,
+    `<div class="tablewrap"><table class="table"><thead><tr><th>Method</th><th>Group</th><th>Description</th><th class="n">Pairs with p &lt; 0.05</th><th class="n">ρ with |Δ edges|</th><th class="n">ρ with |Δ isolated nodes|</th><th class="n">Between-model / within-model value</th><th class="n">Smallest eigenvalue</th><th class="n">Time, s</th></tr></thead><tbody>
+      ${order.map(i => { const x = Ms[i], dg = x.diag || {};
+        return `<tr><td>${esc(mName(x))}</td><td class="muted">${esc(FAMILY(x))}</td><td class="muted">${esc(mWhat(x, d))}</td><td class="n mono">${rej(x)} of ${keys.length}</td><td class="n mono">${num(edgeRho(x), 2)}</td><td class="n mono">${isoRho(x)}</td><td class="n mono">${num(apart(x), 3)}</td><td class="n mono">${num(x.family === "kernel" ? dg.min_eig : dg.neg_type_min_eig)}</td><td class="n mono">${x.seconds.toFixed(1)}</td></tr>`; }).join("")}
+      ${(R.failed || []).map(f => `<tr><td>${esc(mName(f))}</td><td class="muted" colspan="8">${esc(/^not /.test(f.error) ? f.error.replace(/^n/, "N") + "." : "Not computed: " + f.error + ".")}</td></tr>`).join("")}
+    </tbody></table></div><p class="caption" style="margin-top:-8px">ρ with |Δ edges| is the Spearman correlation, over the ${keys.length} pairs of conditions, between a method's value (MMD²ᵤ or Eᵤ) and the absolute difference between the two conditions' mean numbers of edges; ρ with |Δ isolated nodes| uses the mean numbers of isolated nodes instead. The between-model / within-model value is the mean of √MMD²ᵤ or √Eᵤ, with negative values set to 0, over pairs of conditions from different models, divided by its mean over pairs of settings of the same model. The smallest eigenvalue is that of the kernel matrix K for a kernel, which is about 0 or above when K is positive semi-definite. For a distance it is that of −½JDJ, where D is the matrix of distances and J the centring matrix; it is about 0 or above when the distance is of negative type on these graphs. Time is the time taken to compute the method's matrix and permutation tests.</p>`);
+  box.innerHTML = h;
+  bindPick(box, d, redraw);
+  const drawn = new Set();
+  const draw = id => { if(drawn.has(id)) return; drawn.add(id);
+    if(id === "agree") drawAgree(); else if(id === "maps") drawMaps(); else if(id === "rank") drawRank();
+    else if(id === "clus") drawClusters(R).catch(e => { $("#cmpClus").innerHTML = `<p class="empty">The graphs could not be loaded: ${esc(String(e))}</p>`; }); };
+  $$("details.sec", box).forEach(el => { const id = el.dataset.sec; if(el.open) draw(id);
+    el.addEventListener("toggle", () => { if(el.open){ CMP.open.add(id); draw(id); } else CMP.open.delete(id); }); });
+  $$("[data-all]", box).forEach(b => b.addEventListener("click", () => $$("details.sec", box).forEach(el => { el.open = b.dataset.all === "1"; })));
+  function drawAgree(){
+    const maxName = Math.max(...Ms.map(x => mName(x).length));
+    const rho = R.agreement.spearman, n = order.length, cell = 26, lw = Math.max(250, Math.ceil(6.7 * maxName + 14)), top = Math.max(210, Math.ceil(0.82 * 6.7 * maxName + 16)), W = lw + n * cell + 10, H = top + n * cell + 10;
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", style: `width:100%;max-width:${W}px;min-width:${Math.max(Math.min(W, 700), Math.round(0.6 * W))}px` });
+    order.forEach((i, r) => {
+      const t = sv("text", { x: lw - 6, y: top + r * cell + cell / 2 + 4, "text-anchor": "end", style: "fill:#000;font-size:12px" }, svg); t.textContent = mName(Ms[i]);
+      const xx = lw + r * cell + cell / 2, tt = sv("text", { x: xx, y: top - 6, transform: `rotate(-55 ${xx} ${top - 6})`, style: "fill:#000;font-size:12px" }, svg); tt.textContent = mName(Ms[i]);
+    });
+    order.forEach((i, r) => order.forEach((j, c) => {
+      const v = Array.isArray(rho) ? rho[i][j] : rho, xx = lw + c * cell, y = top + r * cell, ok = Number.isFinite(v);
+      sv("rect", { x: xx + 1, y: y + 1, width: cell - 2, height: cell - 2, fill: ok ? RHO(v) : "#f4f2ee", rx: 2 }, svg);
+      if(r !== c && ok){ const t = sv("text", { x: xx + cell / 2, y: y + cell / 2 + 3.5, "text-anchor": "middle", style: `fill:${Math.abs(v) > 0.7 ? "#fff" : "#333"};font-size:9px` }, svg); t.textContent = v.toFixed(1).replace("0.", ".").replace("-.", "−."); }
+      const hit = sv("rect", { x: xx, y, width: cell, height: cell, fill: "transparent" }, svg);
+      hit.addEventListener("mousemove", ev => tip(ev, `<b>${esc(mName(Ms[i]))}</b><br><b>${esc(mName(Ms[j]))}</b><br>Spearman ρ = ${ok ? v.toFixed(3) : "undefined"}`)); hit.addEventListener("mouseleave", ev => tip(ev, null));
+    }));
+    let acc = 0; FAM_ORDER.forEach(f => { const k = order.filter(i => FAMILY(Ms[i]) === f).length; if(acc > 0 && k){
+      sv("line", { x1: lw, x2: lw + n * cell, y1: top + acc * cell, y2: top + acc * cell, stroke: "#000", "stroke-width": 1.2 }, svg);
+      sv("line", { y1: top, y2: top + n * cell, x1: lw + acc * cell, x2: lw + acc * cell, stroke: "#000", "stroke-width": 1.2 }, svg); } acc += k; });
+    $("#cmpRho").appendChild(svg);
+  }
+  function drawMaps(){
+    order.forEach(i => { const x = Ms[i], b = document.createElement("button"); b.type = "button"; b.className = "thumb";
+      b.innerHTML = `<div class="cmap"></div><div class="tc" style="font-weight:500"><span>${esc(mName(x))}</span></div><div class="tn">axes ${(100 * x.explained[0]).toFixed(0)}% and ${(100 * (x.explained[1] || 0)).toFixed(0)}%; p &lt; 0.05 for ${rej(x)} of ${keys.length} pairs</div>`;
+      $(".cmap", b).appendChild(miniMap(x, C, 220, 170));
+      b.addEventListener("mousemove", ev => tip(ev, `<b>${esc(mName(x))}</b><br>${esc(mWhat(x, d))}`)); b.addEventListener("mouseleave", ev => tip(ev, null));
+      b.addEventListener("click", () => { $$("#cmpMaps .thumb").forEach(t => t.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); bigMethod(x); });
+      $("#cmpMaps").appendChild(b); });
+  }
+  function bigMethod(x, show = "u"){
+    const bx = $("#cmpBig");
+    bx.innerHTML = `<div class="card" style="margin-top:14px;padding:16px 20px"><div class="eyebrow">${esc(FAMILY(x))}</div><h3 class="entry-title" style="margin:4px 0">${esc(mName(x))}</h3><p class="caption" style="margin:0">${esc(mWhat(x, d))}</p><div id="cmpBigRes"></div></div>`;
+    methodBlock($("#cmpBigRes"), R, x, d, show, s => bigMethod(x, s));
+    bx.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function drawRank(){
+    const NAMES_COL = "#2e8c55", sw = (fill, op) => `<i class="swatch" style="height:10px;width:14px;background:${fill};opacity:${op}"></i>`;
+    $("#cmpRankKey").innerHTML = [...new Set(C.map(c => c.model))].map(mo => `<span style="color:${MODEL_TEXT(mo)}">${esc(shortModel(mo))}</span>`).join("") + (hasSelf ? `<span>${sw("var(--grey)", 0.35)}<b style="font-weight:600">bold</b>: condition with itself</span>` : "") + (hasNull ? `<span><i>italics</i>: condition with random graphs</span>` : "") + `<span>${sw(NAMES_COL, 1)}method uses node identity</span><span>${sw("var(--grey)", 1)}method does not use node identity</span><span><i class="swatch" style="height:9px;width:9px;border-radius:50%;background:none;border:1.2px solid #be2828"></i>p ≥ 0.05</span>`;
+    $$("[data-rows]", box).forEach(b => { if(b._b) return; b._b = 1; b.addEventListener("click", () => { const k = b.dataset.rows; CMP.rowsOn[k] = !CMP.rowsOn[k]; b.setAttribute("aria-pressed", String(CMP.rowsOn[k])); paintRank(); }); });
+    paintRank();
+  }
+  function paintRank(){
+    $("#cmpRank").innerHTML = "";
+    const NAMES_COL = "#2e8c55";
+    const usesNames = USES_ID;
+    const corder = [...order.filter(i => usesNames(Ms[i])), ...order.filter(i => !usesNames(Ms[i]))], nNamed = corder.filter(i => usesNames(Ms[i])).length;
+    const rows = kp.map(([a, b], j) => ({ kind: "pair", a, b, key: keys[j] }))
+      .concat(hasSelf && CMP.rowsOn.self ? C.map((c, a) => ({ kind: "self", a, b: a, key: String(a) })) : [])
+      .concat(NT.filter(t => CMP.rowsOn[t.id]).flatMap(t => C.map((c, a) => ({ kind: "null", t: t.id, tname: t.name, a, b: a, key: String(a) }))));
+    const nR = rows.length;
+    const cellOf = (x, r) => r.kind === "pair" ? x.pairs[r.key] : r.kind === "self" ? x.self[r.key] : x.null[r.t][r.key];
+    const vals = corder.map(i => rows.map(r => cellOf(Ms[i], r).u));
+    const ranks = vals.map(v => { const o = [...v.keys()].sort((a, b) => v[b] - v[a]), rk = new Array(v.length); o.forEach((p, q) => rk[p] = q); return rk; });
+    const mean = rows.map((r, p) => ranks.reduce((t, rk) => t + rk[p], 0) / ranks.length), prow = [...rows.keys()].sort((a, b) => mean[a] - mean[b]);
+    const maxName2 = Math.max(...Ms.map(x => mName(x).length));
+    const cw = 18, rh = 15, lw2 = hasNull ? 250 : 220, top2 = Math.max(252, Math.ceil(0.82 * 6.1 * maxName2 + 22)), W2 = lw2 + corder.length * cw + 150, H2 = top2 + nR * rh + 14;
+    const s2 = sv("svg", { viewBox: `0 0 ${W2} ${H2}`, role: "img", style: `width:100%;max-width:${W2}px;min-width:${Math.max(Math.min(W2, 640), Math.round(0.7 * W2))}px` });
+    const rname = r => r.kind === "null" ? `${condName(C[r.a])} with ${r.tname}` : r.kind === "self" ? `${condName(C[r.a])} with itself` : `${condName(C[r.a])} – ${condName(C[r.b])}`;
+    prow.forEach((p, q) => { if(rows[p].kind === "self") sv("rect", { x: 0, y: top2 + q * rh, width: lw2 + corder.length * cw + 4, height: rh, fill: "var(--grey)", "fill-opacity": 0.2 }, s2); });
+    corder.forEach((i, c) => { const xx = lw2 + c * cw, col = usesNames(Ms[i]) ? NAMES_COL : "var(--grey)";
+      sv("rect", { x: xx + 1, y: top2 - 7, width: cw - 2, height: 5, fill: col, rx: 1 }, s2);
+      sv("rect", { x: xx + 1, y: top2 + nR * rh + 2, width: cw - 2, height: 5, fill: col, rx: 1 }, s2);
+      const t = sv("text", { x: xx + cw / 2, y: top2 - 11, transform: `rotate(-55 ${xx + cw / 2} ${top2 - 11})`, style: "fill:#000;font-size:11px" }, s2); t.textContent = mName(Ms[i]); });
+    if(nNamed && nNamed < corder.length) sv("line", { x1: lw2 + nNamed * cw, x2: lw2 + nNamed * cw, y1: top2 - 8, y2: top2 + nR * rh + 8, stroke: "#000", "stroke-width": 1.2 }, s2);
+    prow.forEach((p, q) => { const r = rows[p], y = top2 + q * rh;
+      const t = sv("text", { x: lw2 - 6, y: y + rh / 2 + 3.5, "text-anchor": "end", style: `fill:#000;font-size:10.5px${r.kind === "self" ? ";font-weight:600" : ""}` }, s2);
+      (r.kind === "null" ? [[r.a, ""]] : [[r.a, ""], [r.b, " – "]]).forEach(([k, sep]) => { const c = C[k];
+        if(sep) sv("tspan", {}, t).textContent = sep;
+        sv("tspan", { style: `fill:${MODEL_TEXT(c.model)}` }, t).textContent = shortModel(c.model);
+        sv("tspan", {}, t).textContent = condName(c).slice(shortModel(c.model).length); });
+      if(r.kind === "null") sv("tspan", { style: "font-style:italic" }, t).textContent = " with " + r.tname;
+      corder.forEach((i, c) => { const xx = lw2 + c * cw, e = cellOf(Ms[i], r), rk = ranks[c][p], tt = nR > 1 ? 1 - rk / (nR - 1) : 0.5, ns = e.p >= 0.05;
+        sv("rect", { x: xx + 1, y: y + 1, width: cw - 2, height: rh - 2, fill: mix(tt), rx: 1.5 }, s2);
+        if(ns) sv("circle", { cx: xx + cw / 2, cy: y + rh / 2, r: 3, fill: "none", stroke: tt > 0.6 ? "#fff" : "#be2828", "stroke-width": 1.2 }, s2);
+        const hit = sv("rect", { x: xx, y, width: cw, height: rh, fill: "transparent" }, s2);
+        hit.addEventListener("mousemove", ev => tip(ev, `<b>${esc(rname(r))}</b><br>${esc(mName(Ms[i]))}<br>rank ${rk + 1} of ${nR}, where rank 1 is the largest value<br>p ${pfmt(e.p)}`));
+        hit.addEventListener("mouseleave", ev => tip(ev, null)); });
+    });
+    $("#cmpRank").appendChild(s2);
+  }
+}
+function miniMap(x, C, MW, MH){
+  const XY = x.coords, xs = XY.map(q => q[0]), ys = XY.map(q => q[1] || 0), pad = 18;
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((MW - 2 * pad) / ((x1 - x0) || 1), (MH - 2 * pad) / ((y1 - y0) || 1));
+  const X = v => MW / 2 + (v - (x0 + x1) / 2) * sc, Y = v => MH / 2 - (v - (y0 + y1) / 2) * sc;
+  const s = sv("svg", { viewBox: `0 0 ${MW} ${MH}`, role: "img" });
+  [...new Set(C.map(c => c.model))].forEach(mo => { const idx = C.map((c, i) => i).filter(i => C[i].model === mo);
+    sv("polyline", { points: idx.map(i => `${X(xs[i])},${Y(ys[i])}`).join(" "), fill: "none", stroke: MODEL_COL(mo), "stroke-width": 1.6, "stroke-opacity": 0.6 }, s); });
+  C.forEach((c, i) => sv("circle", { cx: X(xs[i]), cy: Y(ys[i]), r: 4, fill: MODEL_COL(c.model), stroke: "#fff", "stroke-width": 1.2 }, s));
+  return s;
+}
+
+/* ------------------------------------------------------------------ clusters in the GoT graphs (50 characters) */
+const CL = { data: null, cond: 0, g: 0, view: "clusters", gt: null, set: "50", d50: null, gt50: null, d25: null, gt25: null, want: null };
+const PROMPT_NAME = { "25": "25-character prompt", "50": "50-character prompt, restricted" };
+const condLabel = c => condName(c) + (c.prompt ? `, ${PROMPT_NAME[c.prompt]}` : "");
+function circlePos(S, withNames){
+  const gt = CL.gt, n = gt.names.length, R = S / 2 - (withNames ? 96 : 8), cx = S / 2, cy = S / 2, gsz = blockSizes(gt.blocks);
+  const alone = v => gsz[gt.blocks[v]] === 1, GAP = 1.6, slot = new Array(n); let t = 0;
+  gt.order.forEach((v, i) => { const u = gt.order[i - 1]; if(i && !(alone(v) && alone(u)) && gt.blocks[v] !== gt.blocks[u]) t += GAP; slot[v] = t; t += 1; });
+  return slot.map(s => { const a = -Math.PI / 2 + 2 * Math.PI * s / t; return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a }; });
+}
+function matchToGT(blocks){
+  const sz = blockSizes(blocks), K = sz.length, gb = CL.gt.blocks, KG = Math.max(...gb) + 1;
+  const ov = Array.from({ length: K }, () => new Array(KG).fill(0));
+  blocks.forEach((k, v) => { if(sz[k] > 1) ov[k][gb[v]]++; });
+  const cand = [...Array(K).keys()].filter(k => sz[k] > 1), a = new Array(KG).fill(-1), used = new Set();
+  let best = -1, bestA = a.slice();
+  (function rec(g, tot){
+    if(g === KG){ if(tot > best){ best = tot; bestA = a.slice(); } return; }
+    for(const k of cand){ if(used.has(k) || !ov[k][g]) continue; used.add(k); a[g] = k; rec(g + 1, tot + ov[k][g]); used.delete(k); a[g] = -1; }
+    rec(g + 1, tot);
+  })(0, 0);
+  const m = new Array(K).fill(-1), share = new Array(K).fill(0);
+  bestA.forEach((k, g) => { if(k >= 0){ m[k] = g; share[k] = ov[k][g]; } });
+  return { m, share };
+}
+const arc = (a, b, cx, cy) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, k = 0.42; return `M${a.x},${a.y} Q${cx + (mx - cx) * k},${cy + (my - cy) * k} ${b.x},${b.y}`; };
+function clusterCircle(edges, blocks, names, o){
+  const n = names.length, S = o.size, cx = S / 2, cy = S / 2, sz = blockSizes(blocks), pos = circlePos(S, o.names), { m, share } = matchToGT(blocks);
+  const deg = new Array(n).fill(0); edges.forEach(([u, v]) => { deg[u]++; deg[v]++; });
+  const alone = v => sz[blocks[v]] === 1, colOf = v => alone(v) ? null : m[blocks[v]] >= 0 && m[blocks[v]] < CLUS_COL.length ? CLUS_COL[m[blocks[v]]] : "var(--grey)";
+  const svg = sv("svg", { viewBox: `0 0 ${S} ${S}`, role: "img", style: "display:block;width:100%;height:auto" });
+  const ge = sv("g", {}, svg), gn = sv("g", {}, svg);
+  edges.forEach(([u, v]) => { const within = blocks[u] === blocks[v] && !alone(u), col = within ? colOf(u) : "rgba(38,34,29,0.2)";
+    sv("path", { d: arc(pos[u], pos[v], cx, cy), fill: "none", stroke: col, "stroke-opacity": within ? 0.6 : 1, "stroke-width": o.names ? 1.1 : 0.8 }, ge); });
+  for(let v = 0; v < n; v++){ const p = pos[v], c = colOf(v), g = sv("g", {}, gn), k = blocks[v];
+    sv("circle", { cx: p.x, cy: p.y, r: o.names ? 4.6 : 2.8, fill: c || "#fff", stroke: "#26221d", "stroke-width": o.names ? 1.1 : 0.8 }, g);
+    if(o.names) nodeLabel(g, p, names[v]);
+    g.addEventListener("mousemove", ev => tip(ev, `<b>${esc(names[v])}</b><br>${alone(v) ? "in a cluster of one" : `in cluster ${k + 1} of this graph, with ${sz[k]} characters<br>${m[k] >= 0 ? `matched to reference cluster ${m[k] + 1}, sharing ${share[k]} characters` : "not matched to a reference cluster"}`}<br>degree ${deg[v]}<br>reference cluster ${CL.gt.blocks[v] + 1}`));
+    g.addEventListener("mouseleave", ev => tip(ev, null)); }
+  return svg;
+}
+function gtCounts(edges){
+  const n = CL.gt.names.length, key = (u, v) => u < v ? u * n + v : v * n + u, T = new Set(CL.gt.edges.map(([u, v]) => key(u, v)));
+  const has = new Set(edges.map(([u, v]) => key(u, v))); let ok = 0; has.forEach(k => { if(T.has(k)) ok++; });
+  return { n: has.size, ok, bad: has.size - ok, miss: T.size - ok, T, has, key };
+}
+function gtCircle(edges, names, o){
+  const n = names.length, S = o.size, cx = S / 2, cy = S / 2, pos = circlePos(S, o.names), sw = o.names ? 1.1 : 0.8;
+  const c = gtCounts(edges), per = Array.from({ length: n }, () => ({ ok: 0, bad: 0, miss: 0, gt: 0 }));
+  const svg = sv("svg", { viewBox: `0 0 ${S} ${S}`, role: "img", style: "display:block;width:100%;height:auto" });
+  const gm = sv("g", {}, svg), gok = sv("g", {}, svg), gbad = sv("g", {}, svg), gn = sv("g", {}, svg);
+  CL.gt.edges.forEach(([u, v]) => { per[u].gt++; per[v].gt++;
+    if(o.reference) sv("path", { d: arc(pos[u], pos[v], cx, cy), fill: "none", stroke: GT_COL.ref, "stroke-width": sw }, gm);
+    else if(!c.has.has(c.key(u, v))){ per[u].miss++; per[v].miss++; sv("path", { d: arc(pos[u], pos[v], cx, cy), fill: "none", stroke: GT_COL.miss, "stroke-width": sw }, gm); } });
+  if(!o.reference) edges.forEach(([u, v]) => { const ok = c.T.has(c.key(u, v)); per[u][ok ? "ok" : "bad"]++; per[v][ok ? "ok" : "bad"]++;
+    sv("path", { d: arc(pos[u], pos[v], cx, cy), fill: "none", stroke: ok ? GT_COL.ok : GT_COL.bad, "stroke-width": o.names ? 1.3 : 0.9 }, ok ? gok : gbad); });
+  for(let v = 0; v < n; v++){ const p = pos[v], g = sv("g", {}, gn), q = per[v];
+    sv("circle", { cx: p.x, cy: p.y, r: o.names ? 4.6 : 2.8, fill: "#fff", stroke: "#26221d", "stroke-width": sw }, g);
+    if(o.names) nodeLabel(g, p, names[v]);
+    g.addEventListener("mousemove", ev => tip(ev, `<b>${esc(names[v])}</b><br>${o.reference ? `${q.gt} reference edges` : `${q.ok} edges in the reference, ${q.bad} not in it<br>${q.miss} of its ${q.gt} reference edges missing`}<br>reference cluster ${CL.gt.blocks[v] + 1}`));
+    g.addEventListener("mouseleave", ev => tip(ev, null)); }
+  return svg;
+}
+async function drawClusters(R){
+  const box = $("#cmpClus");
+  if(!CL.d50) CL.d50 = await getJSON("data/got/null_graphs.json");
+  if(!CL.gt50) CL.gt50 = await getJSON("data/got/gt_reference.json");
+  if(CL.set === "25" && !CL.d25){ CL.d25 = await getJSON("data/got/graphs_top25.json"); CL.gt25 = await getJSON("data/got/gt_reference_top25.json"); }
+  const S25 = CL.set === "25";
+  CL.data = S25 ? CL.d25 : CL.d50; CL.gt = S25 ? CL.gt25 : CL.gt50;
+  const D = CL.data, C = S25 ? D.conds : R.conds, names = D.names, NG = Math.min(...D.conds.map(cd => cd.graphs.length)), GT = CL.gt, NT = GT.edges.length;
+  if(CL.want){ const i = C.findIndex(c => c.model + "|" + c.setting === CL.want); CL.cond = i >= 0 ? i : 0; CL.want = null; }
+  CL.cond = Math.min(CL.cond, C.length - 1); CL.g = Math.min(CL.g, NG - 1);
+  const stats = g => { const s = blockSizes(g.blocks), big = s.filter(x => x > 1); return { k: big.length, top: Math.max(...s), iso: s.filter(x => x === 1).length, q: g.modularity }; };
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const summ = D.conds.map(cd => { const st = cd.graphs.map(stats); return { k: mean(st.map(s => s.k)), top: mean(st.map(s => s.top)), iso: mean(st.map(s => s.iso)), q: mean(st.map(s => s.q ?? NaN)) }; });
+  const gsum = D.conds.map(cd => { const st = cd.graphs.map(g => gtCounts(g.edges)); return { n: mean(st.map(s => s.n)), ok: mean(st.map(s => s.ok)), bad: mean(st.map(s => s.bad)), miss: mean(st.map(s => s.miss)), prec: mean(st.map(s => s.n ? s.ok / s.n : 0)), rec: mean(st.map(s => s.ok / NT)) }; });
+  const swk = c => `<i class="swatch" style="height:10px;width:10px;border-radius:50%;background:${c};border:1px solid #26221d"></i>`;
+  const swl = (c, w) => `<i class="swatch" style="height:${w}px;width:18px;border-radius:2px;background:${c};border:0"></i>`;
+  const gsz = blockSizes(GT.blocks), KG = gsz.length;
+  const members = k => GT.order.filter(v => GT.blocks[v] === k).map(v => names[v]);
+  const cc = c => condCell(c) + (c.prompt ? `<span style="color:var(--ink-2)">, ${PROMPT_NAME[c.prompt]}</span>` : "");
+  const big2 = gsz.filter(x => x > 1);
+  box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 10px"><div class="chips" role="group" aria-label="Characters"><button class="chip" type="button" data-cls="50" aria-pressed="${!S25}">50 characters, ${R.conds.length} conditions</button><button class="chip" type="button" data-cls="25" aria-pressed="${S25}">25 characters, Haiku 5.5 and Sonnet 5.5</button></div>
+      <div class="chips" role="group" aria-label="View"><button class="chip" type="button" data-clv="clusters" aria-pressed="${CL.view === "clusters"}">Clusters</button><button class="chip" type="button" data-clv="gt" aria-pressed="${CL.view === "gt"}">Against the reference graph</button></div></div>
+    ${S25 ? `<p class="caption" style="margin:0 0 10px">These are the 25 characters with the largest weighted degree in the reference graph. For Claude Haiku 5.5 and Claude Sonnet 5.5 at each reasoning effort, two kinds of graph are shown. The first are replies to a prompt that lists only these 25 characters, 25 per condition. The second are replies to the 50-character prompt with every edge to another character removed, 50 per condition. Among the 25 characters the reference graph has ${NT} of the 300 possible edges, and its clusters are those of the 50-character reference graph restricted to the 25. These graphs were not compared with random graphs.</p>` : ""}
+    <div class="pick" style="margin:0 0 8px"><span class="lab">Condition</span><div class="val"><div class="chips">${C.map((c, a) => `<button class="chip" type="button" data-cl="${a}" aria-pressed="${a === CL.cond}">${cc(c)}</button>`).join("")}</div></div>
+      <span class="lab">Graph</span><div class="val"><div class="inl"><button class="chip" type="button" data-clg="-1" aria-label="Previous graph">◀</button><span class="mono" id="clGi"></span><button class="chip" type="button" data-clg="1" aria-label="Next graph">▶</button></div></div></div>
+    <div class="key" id="clKey" style="margin-bottom:8px;row-gap:4px"></div>
+    <div class="thumbs" id="clThumbs" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+    <div class="figure" style="margin-top:14px"><div class="figure-head"><span class="name" id="clName"></span><span class="desc" id="clDesc"></span><span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center"><button class="chip" type="button" data-clg="-1" aria-label="Previous graph">◀</button><span class="mono" id="clGi2" style="font-size:12.5px"></span><button class="chip" type="button" data-clg="1" aria-label="Next graph">▶</button></span></div>
+      <div class="fbody" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start"><div id="clBig"></div><div id="clTwins" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div></div>
+      <div class="figure-foot"><p class="caption" id="clFoot"></p></div></div>
+    <div id="clTable"></div>`;
+  const FOOT = {
+    clusters: S25 ? `The graph is coloured by its own clusters, matched to the reference clusters as in the 50-character set; an open circle is a character in a cluster of one. The second drawing is the reference graph among the 25 characters, coloured by its clusters.`
+      : `The four smaller drawings are random graphs on the same circle. The two Erdős–Rényi graphs and the block model with the characters kept in their clusters are coloured by the clusters of the graph. The block model with random assignment is coloured by the blocks from which it was drawn. The G(n, p) graph shown is the one with the same index as the graph.`,
+    gt: `The second drawing is the reference graph${S25 ? " among the 25 characters" : ""}, with ${NT} edges.` };
+  const TABLE = {
+    clusters: () => `<div class="tablewrap" style="margin-top:14px"><table class="table"><thead><tr><th>Condition</th><th class="n">Clusters of two or more</th><th class="n">Largest cluster</th><th class="n">Clusters of one</th><th class="n">Modularity Q</th></tr></thead><tbody>
+      ${C.map((c, a) => `<tr><td>${cc(c)}</td><td class="n mono">${summ[a].k.toFixed(1)}</td><td class="n mono">${summ[a].top.toFixed(1)}</td><td class="n mono">${summ[a].iso.toFixed(1)}</td><td class="n mono">${summ[a].q.toFixed(3)}</td></tr>`).join("")}
+      </tbody></table></div><p class="caption" style="margin-top:-8px">Means over all graphs of each condition. Q is the modularity of the greedy partition. The reference graph${S25 ? " among the 25 characters" : ""} has ${big2.length} clusters of two or more, the largest with ${Math.max(...gsz)} characters, ${gsz.filter(x => x === 1).length} clusters of one, and Q = ${GT.modularity.toFixed(3)}.</p>`,
+    gt: () => `<div class="tablewrap" style="margin-top:14px"><table class="table"><thead><tr><th>Condition</th><th class="n">Edges</th><th class="n">In the reference</th><th class="n">Not in the reference</th><th class="n">Reference edges missing</th><th class="n">Share of edges in the reference</th><th class="n">Share of reference edges present</th></tr></thead><tbody>
+      ${C.map((c, a) => `<tr><td style="white-space:nowrap">${cc(c)}</td><td class="n mono">${gsum[a].n.toFixed(1)}</td><td class="n mono">${gsum[a].ok.toFixed(1)}</td><td class="n mono">${gsum[a].bad.toFixed(1)}</td><td class="n mono">${gsum[a].miss.toFixed(1)}</td><td class="n mono">${gsum[a].prec.toFixed(3)}</td><td class="n mono">${gsum[a].rec.toFixed(3)}</td></tr>`).join("")}
+      </tbody></table></div><p class="caption" style="margin-top:-8px">Means over all graphs of each condition. The two shares are the share of a graph's edges that are in the reference graph and the share of the ${NT} reference edges that the graph contains.</p>` };
+  const paint = () => {
+    const V = CL.view;
+    $("#clGi").textContent = `${CL.g + 1} of ${NG}`; $("#clGi2").textContent = `${CL.g + 1} of ${NG}`;
+    $("#clKey").innerHTML = V === "clusters"
+      ? [...Array(KG).keys()].filter(k => gsz[k] > 1).map(k => { const mm = members(k); return `<span>${swk(CLUS_COL[k])}reference cluster ${k + 1}, ${mm.length} characters including ${esc(mm.slice(0, 3).join(", "))}</span>`; }).join("") + `<span>${swk("var(--grey)")}unmatched cluster</span><span>${swk("#fff")}cluster of one</span>`
+      : `<span>${swl(GT_COL.ok, 3)}edge in the reference</span><span>${swl(GT_COL.bad, 3)}edge not in the reference</span><span>${swl("rgba(38,34,29,0.28)", 2)}reference edge missing from the graph</span>`;
+    const th = $("#clThumbs"); th.innerHTML = "";
+    C.forEach((c, a) => { const g = D.conds[a].graphs[CL.g], b = document.createElement("button"); b.type = "button"; b.className = "thumb";
+      if(a === CL.cond) b.setAttribute("aria-current", "true");
+      let line; if(V === "clusters"){ const s = stats(g); line = `${g.edges.length} edges, ${s.k} clusters, Q ${s.q == null ? "–" : s.q.toFixed(2)}`; }
+      else { const q = gtCounts(g.edges); line = `${q.ok} of ${q.n} edges in the reference`; }
+      b.innerHTML = `<div class="cmap"></div><div class="tc" style="font-weight:500"><span>${cc(c)}</span></div><div class="tn">${line}</div>`;
+      $(".cmap", b).appendChild(V === "clusters" ? clusterCircle(g.edges, g.blocks, names, { size: 200 }) : gtCircle(g.edges, names, { size: 200 }));
+      b.addEventListener("click", () => { CL.cond = a; $$("[data-cl]", box).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.cl === a))); paint(); });
+      th.appendChild(b); });
+    const c = C[CL.cond], g = D.conds[CL.cond].graphs[CL.g];
+    $("#clName").textContent = `${condLabel(c)}, graph ${CL.g + 1}`;
+    if(V === "clusters"){ const s = stats(g); $("#clDesc").textContent = `${g.edges.length} edges; ${s.k} clusters of two or more, the largest with ${s.top} characters; ${s.iso} clusters of one; Q ${s.q == null ? "–" : s.q.toFixed(3)}`; }
+    else { const q = gtCounts(g.edges); $("#clDesc").textContent = `${q.n} edges, ${q.ok} of them in the reference graph; ${q.miss} of the ${NT} reference edges missing`; }
+    const big = $("#clBig"); big.innerHTML = ""; big.appendChild(V === "clusters" ? clusterCircle(g.edges, g.blocks, names, { size: 640, names: true }) : gtCircle(g.edges, names, { size: 640, names: true }));
+    const tw = $("#clTwins"); tw.innerHTML = "";
+    const panel = (t1, sub, svg, wide) => { const el = document.createElement("div");
+      el.style.cssText = `background:var(--stage);border:1px solid var(--rule);border-radius:var(--r-card);padding:6px${wide ? ";grid-column:1 / -1" : ""}`;
+      el.innerHTML = `<div class="tc" style="font-weight:500;font-size:12.5px">${esc(t1)}</div><div class="tn" style="font-size:11.5px;color:var(--ink-2)">${esc(sub)}</div>`;
+      el.appendChild(svg); tw.appendChild(el); };
+    if(S25) panel("Reference graph among the 25 characters", `${NT} edges`, V === "clusters" ? clusterCircle(GT.edges, GT.blocks, names, { size: 520, names: true }) : gtCircle([], names, { size: 520, names: true, reference: true }), true);
+    else if(V === "clusters") R.nulls.types.forEach(t => { const e = g.twins[t.id], bl = t.id === "sbm_rand" ? g.blocks_rand : g.blocks;
+      panel(t.name, `${e.length} edges`, clusterCircle(e, bl, names, { size: 260 })); });
+    else panel("Reference graph, Season 1", `${NT} edges`, gtCircle([], names, { size: 520, names: true, reference: true }), true);
+    $("#clFoot").textContent = FOOT[V]; $("#clTable").innerHTML = TABLE[V]();
+  };
+  $$("[data-cls]", box).forEach(b => b.addEventListener("click", () => { if(b.dataset.cls === CL.set) return;
+    const c = C[CL.cond]; CL.want = c.model + "|" + c.setting; CL.set = b.dataset.cls;
+    drawClusters(R).catch(e => { box.innerHTML = `<p class="empty">The graphs could not be loaded: ${esc(String(e))}</p>`; }); }));
+  $$("[data-clv]", box).forEach(b => b.addEventListener("click", () => { CL.view = b.dataset.clv; $$("[data-clv]", box).forEach(x => x.setAttribute("aria-pressed", String(x === b))); paint(); }));
+  $$("[data-cl]", box).forEach(b => b.addEventListener("click", () => { CL.cond = +b.dataset.cl; $$("[data-cl]", box).forEach(x => x.setAttribute("aria-pressed", String(x === b))); paint(); }));
+  $$("[data-clg]", box).forEach(b => b.addEventListener("click", () => { CL.g = (CL.g + +b.dataset.clg + NG) % NG; paint(); }));
+  paint();
+}
+
+</script>
+<script>
+/* ------------------------------------------------------------------ the home page
+   A field of random graphs. Each is drawn from a classical random-graph model and grows edge by edge in the order its
+   generative process adds edges (preferential attachment adds a node with its edges, a random geometric graph adds the
+   shortest pairs first, and so on), holds, fades and is drawn again with a new seed. Each graph is also a link: one per
+   dataset and view. Canvas 2D; a small spring layout per graph; no library. With reduced motion the graphs are drawn
+   complete and do not move. */
+function rngOf(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const shuffle = (a, r) => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const GEN = {
+  er(r){ const n = 15, p = 0.2, e = []; for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++) if(r() < p) e.push([i, j]); return { n, edges: shuffle(e, r) }; },
+  sbm(r){ const sz = [6, 6, 5], g = sz.flatMap((s, k) => Array(s).fill(k)), n = g.length, e = [];
+    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++) if(r() < (g[i] === g[j] ? 0.6 : 0.04)) e.push([i, j]); return { n, edges: shuffle(e, r), groups: g }; },
+  ba(r){ const n = 18, m = 2, e = [[0, 1], [1, 2], [0, 2]], deg = [2, 2, 2];
+    for(let v = 3; v < n; v++){ const tg = new Set(); while(tg.size < m){ let x = r() * deg.reduce((s, d) => s + d, 0), u = 0; while(x > deg[u]){ x -= deg[u]; u++; } tg.add(u); }
+      deg.push(0); tg.forEach(u => { e.push([u, v]); deg[u]++; deg[v]++; }); } return { n, edges: e, grow: true }; },
+  ws(r){ const n = 16, k = 4, b = 0.22, has = new Set(), key = (i, j) => i < j ? i * n + j : j * n + i, lat = [], rew = [];
+    for(let i = 0; i < n; i++) for(let s = 1; s <= k / 2; s++) has.add(key(i, (i + s) % n));
+    for(let i = 0; i < n; i++) for(let s = 1; s <= k / 2; s++){ const j = (i + s) % n;
+      if(r() < b){ let t, tries = 0; do { t = Math.floor(r() * n); tries++; } while((t === i || has.has(key(i, t))) && tries < 50);
+        if(tries < 50){ has.delete(key(i, j)); has.add(key(i, t)); rew.push([i, t]); continue; } }
+      lat.push([i, j]); }
+    return { n, edges: lat.concat(rew), ring: true }; },
+  geo(r){ const n = 18, rad = 0.46, P = []; while(P.length < n){ const x = 2 * r() - 1, y = 2 * r() - 1; if(x * x + y * y <= 1) P.push([x, y]); }
+    const e = []; for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++){ const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if(d < rad) e.push([i, j, d]); }
+    e.sort((a, b) => a[2] - b[2]); return { n, edges: e.map(([i, j]) => [i, j]), fixed: P }; },
+  reg(r){ const n = 16, d = 3; for(let tries = 0; tries < 200; tries++){ const stubs = shuffle([...Array(n * d).keys()].map(s => Math.floor(s / d)), r), e = [], has = new Set(); let ok = true;
+      for(let s = 0; s < stubs.length; s += 2){ const [i, j] = [stubs[s], stubs[s + 1]], k = i < j ? i * n + j : j * n + i; if(i === j || has.has(k)){ ok = false; break; } has.add(k); e.push([i, j]); }
+      if(ok) return { n, edges: e }; } return GEN.er(r); },
+  signed(r){ const g = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1], n = g.length, e = [], s = [];
+    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++){ const same = g[i] === g[j]; if(r() < (same ? 0.42 : 0.22)){ e.push([i, j]); s.push(same ? 1 : -1); } }
+    const o = shuffle([...e.keys()], r); return { n, edges: o.map(k => e[k]), signs: o.map(k => s[k]), groups: g }; },
+  attr(r){ const n = 15, x = Array.from({ length: n }, () => 2 * r() - 1), e = [], s = [];
+    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++){ const p = 0.32 * Math.exp(-1.2 * Math.abs(x[i] - x[j])); if(r() < p){ e.push([i, j]); s.push(x[i] * x[j] >= 0 ? 1 : -1); } }
+    const o = shuffle([...e.keys()], r); return { n, edges: o.map(k => e[k]), signs: o.map(k => s[k]), stance: x }; },
+  tree(r){ const n = 17, e = []; for(let v = 1; v < n; v++) e.push([Math.floor(r() * v), v]); return { n, edges: e, grow: true }; },
+};
+const SPECS = [
+  { gen: "ba", name: "Barabási–Albert", sub: "Each new node attaches two edges by preferential attachment", to: "got/graphs", dest: "Game of Thrones, Graphs" },
+  { gen: "er", name: "Erdős–Rényi", sub: "Each pair of nodes joined with probability 0.2", to: "got/distances", dest: "Game of Thrones, Distances" },
+  { gen: "sbm", name: "Stochastic block model", sub: "Three blocks, dense within and sparse between", to: "got/compare", dest: "Game of Thrones, Compare" },
+  { gen: "ws", name: "Watts–Strogatz", sub: "Ring lattice of degree 4 with 22% of its edges rewired", to: "leemis/graphs", dest: "Leemis chart, Graphs" },
+  { gen: "geo", name: "Random geometric graph", sub: "Points in a disc joined when closer than 0.46", to: "leemis/distances", dest: "Leemis chart, Distances" },
+  { gen: "reg", name: "Random regular graph", sub: "Every node of degree 3", to: "leemis/compare", dest: "Leemis chart, Compare" },
+  { gen: "signed", name: "Signed two-group graph", sub: "Positive edges within the groups, negative edges between them", to: "props/graphs", dest: "Propositions, Graphs" },
+  { gen: "attr", name: "Graph with node attributes", sub: "Edges more likely between nodes with similar attributes", to: "props/distances", dest: "Propositions, Distances" },
+  { gen: "tree", name: "Random recursive tree", sub: "Each new node attached to a uniformly chosen earlier node", to: "props/compare", dest: "Propositions, Compare" },
+];
+function startField(host){
+  const cv = $("canvas", host), ctx = cv.getContext("2d"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, dpr = 1, raf = 0, last = performance.now(), mouse = null, hot = null, alive = true, seed = (Date.now() % 100000) | 0;
+  const resize = () => { const r = host.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize();
+  const few = W < 700, specs = few ? SPECS.filter((s, i) => i % 2 === 0) : SPECS;
+  const cols = few ? 2 : 5;
+  const orgs = specs.map((sp, i) => {
+    const row = Math.floor(i / cols), col = i % cols, rows = Math.ceil(specs.length / cols), shift = row % 2 ? 0.5 : 0;
+    const cx = W * (((col + shift) % cols) + 0.5) / cols, cy = H * (row + 0.5) / rows;
+    const o = { sp, cx, cy, vx: 0, vy: 0, ph: i * 1.7, R: Math.min(84, Math.max(50, W / 17)) };
+    regen(o, true); return o; });
+  function regen(o, first){
+    const r = rngOf(++seed * 7919), g = GEN[o.sp.gen](r), n = g.n;
+    o.g = g; o.t = first && reduce ? 1e9 : 0; o.dt = Math.max(0.09, Math.min(0.24, 5.5 / g.edges.length)); o.hold = 7 + 4 * r(); o.fade = 1;
+    o.appear = new Array(n).fill(0); if(g.grow){ o.appear = new Array(n).fill(Infinity); o.appear[0] = 0; o.appear[1] = 0; if(o.sp.gen === "ba") o.appear[2] = 0; g.edges.forEach(([u, v], k) => { o.appear[u] = Math.min(o.appear[u], k * o.dt); o.appear[v] = Math.min(o.appear[v], k * o.dt); }); }
+    o.p = g.fixed ? g.fixed.map(([x, y]) => ({ x, y, vx: 0, vy: 0 }))
+      : Array.from({ length: n }, (_, v) => { const a = g.ring ? 2 * Math.PI * v / n : 2 * Math.PI * r(), rr = g.ring ? 0.9 : 0.25 + 0.6 * Math.sqrt(r()); return { x: rr * Math.cos(a), y: rr * Math.sin(a), vx: 0, vy: 0 }; });
+    if(reduce) for(let it = 0; it < 300; it++) relax(o, g.edges.length, 0.05);
+  }
+  function relax(o, k, step){
+    const g = o.g, n = g.n, P = o.p; if(g.fixed) return;
+    const vis = v => o.t >= o.appear[v];
+    for(let i = 0; i < n; i++){ if(!vis(i)) continue; let fx = -0.6 * P[i].x, fy = -0.6 * P[i].y;
+      for(let j = 0; j < n; j++){ if(i === j || !vis(j)) continue; const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d2 = dx * dx + dy * dy + 0.01; fx += 0.035 * dx / d2; fy += 0.035 * dy / d2; }
+      P[i].fx = fx; P[i].fy = fy; }
+    for(let q = 0; q < k; q++){ const [u, v] = g.edges[q], sgn = g.signs ? g.signs[q] : 1, dx = P[v].x - P[u].x, dy = P[v].y - P[u].y, d = Math.hypot(dx, dy) || 1e-6;
+      const f = sgn > 0 ? 1.6 * (d - (g.ring ? 0.35 : 0.42)) : -0.25 / (d + 0.2); P[u].fx += f * dx / d; P[u].fy += f * dy / d; P[v].fx -= f * dx / d; P[v].fy -= f * dy / d; }
+    for(let i = 0; i < n; i++){ if(!vis(i) || P[i].fx == null) continue; P[i].vx = (P[i].vx + step * P[i].fx) * 0.82; P[i].vy = (P[i].vy + step * P[i].fy) * 0.82;
+      P[i].x = Math.max(-1.1, Math.min(1.1, P[i].x + step * P[i].vx * 4)); P[i].y = Math.max(-1.1, Math.min(1.1, P[i].y + step * P[i].vy * 4)); }
+  }
+  const INKs = a => `rgba(42,33,16,${a})`;
+  function draw(o, dimAll){
+    const g = o.g, n = g.n, isHot = hot === o, base = (hot && !isHot ? 0.38 : 1) * o.fade * (dimAll ? 0.6 : 1);
+    const k = Math.min(g.edges.length, Math.floor(o.t / o.dt) + 1), X = v => o.cx + o.R * o.p[v].x, Y = v => o.cy + o.R * o.p[v].y;
+    ctx.lineCap = "round";
+    for(let q = 0; q < k && q < g.edges.length; q++){ const [u, v] = g.edges[q], age = o.t - q * o.dt, a = Math.min(1, age / 0.35) * base;
+      const col = g.signs ? (g.signs[q] > 0 ? `rgba(42,120,214,${0.75 * a})` : `rgba(235,104,52,${0.75 * a})`)
+        : g.groups && g.groups[u] === g.groups[v] ? hexA(CLUS_COL[g.groups[u]], 0.55 * a) : INKs((isHot ? 0.62 : 0.4) * a);
+      ctx.strokeStyle = col; ctx.lineWidth = q === k - 1 && o.t < g.edges.length * o.dt ? 1.9 : isHot ? 1.25 : 1;
+      ctx.beginPath(); ctx.moveTo(X(u), Y(u)); ctx.lineTo(X(v), Y(v)); ctx.stroke(); }
+    for(let v = 0; v < n; v++){ if(o.t < o.appear[v]) continue; const a = Math.min(1, (o.t - o.appear[v]) / 0.3) * base;
+      ctx.beginPath(); ctx.arc(X(v), Y(v), isHot ? 3.4 : 2.7, 0, 2 * Math.PI);
+      ctx.fillStyle = g.groups && !g.signs ? hexA(CLUS_COL[g.groups[v]], a) : g.stance ? hexA(stanceFill(10 * g.stance[v]), a) : `rgba(255,255,255,${a})`; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = INKs(0.85 * a); ctx.stroke(); }
+    ctx.font = `400 10px ${css("--font-mono") || "monospace"}`; ctx.textAlign = "center"; ctx.fillStyle = INKs((isHot ? 0.9 : 0.42) * o.fade);
+    ctx.fillText(o.sp.name.toUpperCase(), o.cx, o.cy + o.R + 22);
+    if(isHot){ ctx.font = `400 12.5px ${css("--font-sans") || "sans-serif"}`; ctx.fillStyle = INKs(0.72); ctx.fillText(o.sp.sub, o.cx, o.cy + o.R + 39); }
+  }
+  function hexA(h, a){ if(h.startsWith("var")) return INKs(a); const p = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return `rgba(${p.join(",")},${a})`; }
+  function step(dt){
+    orgs.forEach((o, i) => {
+      if(o !== hot){
+        o.ph += dt * 0.11; const ax = 3.2 * Math.cos(o.ph * 1.3 + i), ay = 2.6 * Math.sin(o.ph + 2 * i);
+        orgs.forEach(q => { if(q === o) return; const dx = o.cx - q.cx, dy = o.cy - q.cy, d = Math.hypot(dx, dy) || 1, min = o.R + q.R + 70; if(d < min){ o.vx += 26 * (min - d) / min * dx / d * dt; o.vy += 26 * (min - d) / min * dy / d * dt; } });
+        const m = o.R + 30; if(o.cx < m) o.vx += 30 * dt; if(o.cx > W - m) o.vx -= 30 * dt; if(o.cy < m - 8) o.vy += 30 * dt; if(o.cy > H - m - 22) o.vy -= 30 * dt;
+        o.vx = (o.vx + ax * dt) * 0.985; o.vy = (o.vy + ay * dt) * 0.985; o.cx += o.vx * dt * 2.2; o.cy += o.vy * dt * 2.2;
+      }
+      const total = o.g.edges.length * o.dt;
+      o.t += dt; if(o.t > total + o.hold){ o.fade = Math.max(0, 1 - (o.t - total - o.hold) / 1.2); if(o.fade === 0 && o !== hot) regen(o); }
+      relax(o, Math.min(o.g.edges.length, Math.floor(o.t / o.dt) + 1), Math.min(0.05, dt));
+    });
+  }
+  function frame(now){
+    if(!alive) return;
+    let dt = Math.max(0, Math.min(0.25, (now - last) / 1000)); last = now;
+    if(!reduce && !document.hidden) while(dt > 1e-6){ const h = Math.min(0.04, dt); step(h); dt -= h; }
+    ctx.clearRect(0, 0, W, H);
+    orgs.forEach(o => draw(o, false));
+    raf = requestAnimationFrame(frame);
+  }
+  const pick = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    let best = null, bd = Infinity; orgs.forEach(o => { const d = Math.hypot(x - o.cx, y - o.cy); if(d < o.R + 30 && d < bd){ bd = d; best = o; } }); return best; };
+  const onMove = ev => { hot = pick(ev); host.classList.toggle("hot", !!hot); if(hot){ hot.fade = 1; } };
+  const onLeave = () => { hot = null; host.classList.remove("hot"); };
+  const onClick = ev => { const o = pick(ev); if(o) location.hash = "#/" + o.sp.to; };
+  cv.addEventListener("mousemove", onMove); cv.addEventListener("mouseleave", onLeave); cv.addEventListener("click", onClick);
+  const ro = new ResizeObserver(() => { const ow = W, oh = H; resize(); orgs.forEach(o => { o.cx *= W / (ow || W); o.cy *= H / (oh || H); }); }); ro.observe(host);
+  // keyboard and screen readers: the same links as a list
+  const list = document.createElement("ul"); list.className = "sr-only";
+  list.innerHTML = specs.map(s => `<li><a href="#/${s.to}">${esc(s.name)}</a></li>`).join(""); host.appendChild(list);
+  const cap = $(".fcap", host); if(cap) cap.textContent = `Graphs drawn from ${["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][specs.length]} random-graph models${reduce ? "" : ", with edges appearing one at a time"}. Each graph opens a page.`;
+  host._orgs = orgs;
+  raf = requestAnimationFrame(frame);
+  return { stop(){ alive = false; cancelAnimationFrame(raf); ro.disconnect(); } };
+}
+async function openHome(v){
+  title("");
+  const sets = SITE.registry.datasets;
+  const total = d => nodesetsOf(d).reduce((t, x) => t + x.nodesets.reduce((s, y) => s + y.n_graphs, 0), 0);
+  v.innerHTML = `<div class="wrap hero"><h1 class="display">Graph comparison methods</h1>
+      <p class="lead">Several large language models were prompted many times, at several sampling temperatures or reasoning efforts, to state the relations among the items of a fixed list. Each reply is a graph on the listed items, and a model at one setting, a condition, yields a sample of such graphs. This site compares the conditions with graph kernels and graph distances, and compares the methods with one another. The three datasets are described below. Two have a reference graph and the third does not.</p></div>
+    <div class="gfield" id="field"><canvas aria-hidden="true"></canvas><div class="fcap"></div></div>
+    <div class="wrap"><div class="dcards">${Object.values(DS).map(D => `<article class="dcard"><div class="dpic" id="pic-${D.id}"></div><div>
+        <h3><a href="#/${D.id}">${esc(D.title)}</a></h3><p>${esc(D.card)}</p>
+        <div class="facts" style="margin-bottom:10px"><span>node sets<b>${nodesetsOf(D.id).reduce((t, x) => t + x.nodesets.length, 0)}</b></span><span>graphs<b>${fmtN(total(D.id))}</b></span><span>models<b>${new Set(SITE.models[D.id]).size}</b></span></div>
+        <div class="go"><a href="#/${D.id}/graphs">Graphs</a><a href="#/${D.id}/distances">Distances</a><a href="#/${D.id}/compare">Compare</a></div></div></article>`).join("")}</div></div>`;
+  HOME = startField($("#field"));
+  const PIC = { got: ["got_n25", "claude-sonnet-5-5", "ref"], leemis: ["leemis_n20", "claude-sonnet-5-5", "freq"], props: ["ice_n40", "claude-sonnet-5-5", "freq"] };
+  for(const [d, [ns, model]] of Object.entries(PIC)){
+    view(ns).then(N => { const el = $("#pic-" + d); if(!el) return; const c = N.conditions.find(x => x.model === model && x.setting === "medium") || N.conditions[0];
+      el.appendChild(grDraw(N, { size: 200, mode: "freq", cond: c, refColour: d === "got" })); }).catch(() => {});
+  }
+}
+
+</script>
+<script>
+getJSON("data/site.json").then(s => { SITE = s; route(); }).catch(e => { $("#view").innerHTML = `<div class="wrap"><p class="empty">The site's data could not be read: ${esc(e.message)}</p></div>`; });
+</script>
+</body>
+</html>

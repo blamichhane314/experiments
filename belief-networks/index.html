@@ -436,6 +436,8 @@ mjx-container[jax="SVG"].mjx-wide { display: block; overflow-x: auto; overflow-y
 /* the row above the site's own tabs: the collection of experiments, one tab per experiment */
 .xbar{display:flex;align-items:center;gap:var(--s4);height:44px;padding:0 var(--gutter);border-bottom:1px solid var(--rule)}
 .xbar .wordmark{flex-shrink:0}
+.xbar a.wordmark{color:inherit;text-decoration:none}
+.xbar a.wordmark:hover{text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px}
 html{scroll-padding-top:calc(var(--bar-h) + 12px)}
 :root{--page-max:1320px}
 .topbar .tabs{flex-shrink:1}
@@ -825,7 +827,7 @@ body.nv-open{overflow:hidden}
 <body>
 <a class="sr-only" href="#main">Skip to the content</a>
 <div class="xbar">
-  <span class="wordmark">Experiments</span>
+  <a class="wordmark" href="../">Experiments</a>
   <nav class="tabs" aria-label="Experiments"><a class="tab on" href="./#/" aria-current="page">Belief networks</a></nav>
 </div>
 <header class="topbar">
